@@ -159,6 +159,11 @@ export class DoctorCommand {
     }
 
     const claudeDir = dirname(env.pipelineDir)
+    const installedPlugins = join(claudeDir, 'plugins', 'installed_plugins.json')
+    // `install agy` copies the same program folder, so the folder alone does not say which agent uses it
+    if (existsSync(join(claudeDir, 'pipeline-plugin', 'agy-plugin', 'hooks.json')) && !(existsSync(installedPlugins) && (await readFile(installedPlugins, 'utf8')).includes('"pipeline'))) {
+      return { id: 'plugin', label: 'agy plugin', status: 'ok', detail: 'agy plugin installed' }
+    }
     const candidates: string[] = []
     if (process.env.CLAUDE_PROCESS_VIEW_HOME) {
       candidates.push(join(process.env.CLAUDE_PROCESS_VIEW_HOME, '.claude-plugin', 'plugin.json'))
@@ -169,7 +174,6 @@ export class DoctorCommand {
       if (existsSync(p)) return { id: 'plugin', label: 'Claude Code plugin config', status: 'ok', detail: `found (${p})` }
     }
 
-    const installedPlugins = join(claudeDir, 'plugins', 'installed_plugins.json')
     if (existsSync(installedPlugins)) {
       try {
         const text = await readFile(installedPlugins, 'utf8')

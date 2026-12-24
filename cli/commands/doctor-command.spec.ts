@@ -499,3 +499,22 @@ test('no notice prints no notice line and --json has an empty notices list', asy
   expect(await DoctorCommand.run(['--json'], env, deps(fx))).toBe(0)
   expect(JSON.parse(out.join('\n')).notices).toEqual([])
 })
+
+test('doctor: an agy-only install is named as the agy plugin, not the Claude Code one', async () => {
+  const h = makeHome()
+  mkdirSync(join(h.pluginManifest, '..'), { recursive: true })
+  writeFileSync(h.pluginManifest, '{"name":"pipeline"}')
+  const agy = join(h.claudeDir, 'pipeline-plugin', 'agy-plugin')
+  mkdirSync(agy, { recursive: true })
+  writeFileSync(join(agy, 'hooks.json'), '{}')
+  mkdirSync(h.eventsRoot, { recursive: true })
+  const run = async (): Promise<string> => {
+    const { env, out } = makeEnv(h.pipelineDir, h.eventsRoot)
+    await DoctorCommand.run([], env)
+    return out.join('\n')
+  }
+  expect(await run()).toContain('plugin: agy plugin installed')
+  mkdirSync(join(h.claudeDir, 'plugins'), { recursive: true })
+  writeFileSync(join(h.claudeDir, 'plugins', 'installed_plugins.json'), '{"plugins":{"pipeline@pipeline":[]}}')
+  expect(await run()).toContain('plugin: found')
+})
