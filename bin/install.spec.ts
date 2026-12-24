@@ -98,6 +98,8 @@ test('install agy works with no Claude Code, and writes the agy plugin', () => {
   expect(existsSync(join(plugin, 'cli', 'main.ts'))).toBe(true)
   expect(JSON.parse(readFileSync(join(agyPlugin, 'plugin.json'), 'utf8'))).toEqual({ name: 'tracemill' })
   expect(readFileSync(join(agyPlugin, 'hooks.json'), 'utf8')).toContain('agy-hook')
+  // agy may run the hook with a PATH that has no bun, so the hook names it in full
+  expect(JSON.parse(readFileSync(join(agyPlugin, 'hooks.json'), 'utf8')).tracemill.Stop[0].command).toMatch(/^'\/[^']+' /)
   expect(agyCalls()).toContain(`plugin install ${agyPlugin}`)
 }, 60_000)
 

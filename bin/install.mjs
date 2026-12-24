@@ -30,7 +30,12 @@ const agyBin = process.env.AGY_BIN || 'agy';
 // AgyPlugin names the program `agy`; AGY_BIN replaces it
 const agyRun = (_cmd, args) => exec(agyBin, args);
 const agyFound = () => exec(agyBin, ['--version']).status === 0;
-const agyPlugin = () => new AgyPlugin(agyRun, home, 'bun');
+// agy may start the hook with a PATH that has no bun
+const bunPath = () => {
+  const found = exec('bun', ['-e', 'console.log(process.execPath)']);
+  return found.status === 0 && found.stdout.trim() ? found.stdout.trim() : 'bun';
+};
+const agyPlugin = () => new AgyPlugin(agyRun, home, bunPath());
 const agyOutput = (r) => `${r.stderr ?? ''}${r.stdout ?? ''}${r.error?.message ?? ''}`.trim();
 const requireAgy = () => {
   if (!agyFound()) die(`agy was not found on PATH, so the plugin cannot be changed. Put agy on your PATH, or set AGY_BIN=/path/to/agy, and run this again.`);
