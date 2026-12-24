@@ -111,17 +111,30 @@ describe('ReportShell', () => {
     }
   })
 
-  test('menus open one at a time and Escape closes the open menu', () => {
+  test('menus open one at a time and Escape closes the open menu without re-rendering page content', () => {
     const root = renderAt('#work/flow')
+    const pageHost = cls(root, 'tm-page-host')[0]
     const searchBtn = all(root, (n) => n.attributes['data-control'] === 'search')[0]
     const exportBtn = all(root, (n) => n.attributes['data-control'] === 'export')[0]
+    const settingsBtn = all(root, (n) => n.attributes['data-control'] === 'settings')[0]
     searchBtn.dispatch('click')
     expect(cls(root, 'tm-popover').filter((p) => p.attributes.hidden === undefined).length).toBe(1)
+    expect(cls(root, 'tm-page-host')[0]).toBe(pageHost)
     exportBtn.dispatch('click')
     expect(cls(root, 'tm-popover').filter((p) => p.attributes.hidden === undefined).length).toBe(1)
+    expect(exportBtn.attributes['aria-expanded']).toBe('true')
+    expect(searchBtn.attributes['aria-expanded']).toBe('false')
+    expect(cls(root, 'tm-page-host')[0]).toBe(pageHost)
+    settingsBtn.dispatch('click')
+    expect(cls(root, 'tm-popover').filter((p) => p.attributes.hidden === undefined).length).toBe(1)
+    expect(settingsBtn.attributes['aria-expanded']).toBe('true')
+    expect(exportBtn.attributes['aria-expanded']).toBe('false')
+    expect(cls(root, 'tm-page-host')[0]).toBe(pageHost)
     const onKey = (g.window as { onkeydown: ((e: { key: string }) => void) | null }).onkeydown
     onKey?.({ key: 'Escape' })
     expect(cls(root, 'tm-popover').filter((p) => p.attributes.hidden === undefined).length).toBe(0)
+    expect(settingsBtn.attributes['aria-expanded']).toBe('false')
+    expect(cls(root, 'tm-page-host')[0]).toBe(pageHost)
   })
 
   test('dark switch works even when localStorage throws SecurityError', () => {

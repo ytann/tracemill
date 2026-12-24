@@ -151,34 +151,27 @@ export class ReportShell {
     const overlay = Dom.el('div', { class: 'tm-overlay' })
     const menus = new HeaderMenus(state, data, filteredEvents, navigate, rerender)
     if (data.demo) {
-      const demoOpen = state.openMenu === 'demo'
+      const w = HEALTH_BANNER_WORDS.demo
       const demoBtn = Dom.el('button', {
         type: 'button',
         class: 'tm-hdr-btn tm-demo-btn',
         'data-control': 'demo-info-btn',
-        'aria-expanded': String(demoOpen),
+        'aria-expanded': String(state.openMenu === 'demo'),
         'aria-haspopup': 'dialog',
       },
       Dom.el('span', { class: 'tm-dot warn', 'aria-hidden': 'true' }),
       'Demo')
-      demoBtn.addEventListener('click', (ev) => {
-        ev.stopPropagation()
-        state.set({ openMenu: demoOpen ? null : 'demo' })
-        rerender()
+      const demoPop = Dom.el('div', { class: 'tm-popover', role: 'dialog', 'aria-label': w.title, 'data-menu': 'demo' })
+      menus.registerMenu('demo', demoBtn, demoPop, (pop) => {
+        pop.appendChild(Dom.el('h3', { class: 'tm-pop-title' },
+          Dom.el('span', { class: 'tm-dot warn', 'aria-hidden': 'true' }),
+          w.title))
+        pop.appendChild(Dom.el('p', { class: 'tm-pop-note', style: 'margin: 0 0 10px;' }, w.body))
+        pop.appendChild(Dom.el('p', { class: 'tm-pop-note', style: 'margin: 0 0 6px; font-weight: 600; color: var(--ink);' }, w.hint))
+        pop.appendChild(CopyCommandBox.render(w.command))
       })
       hdrControls.appendChild(demoBtn)
-      if (demoOpen) {
-        const w = HEALTH_BANNER_WORDS.demo
-        const pop = Dom.el('div', { class: 'tm-popover', role: 'dialog', 'aria-label': w.title },
-          Dom.el('h3', { class: 'tm-pop-title' },
-            Dom.el('span', { class: 'tm-dot warn', 'aria-hidden': 'true' }),
-            w.title),
-          Dom.el('p', { class: 'tm-pop-note', style: 'margin: 0 0 10px;' }, w.body),
-          Dom.el('p', { class: 'tm-pop-note', style: 'margin: 0 0 6px; font-weight: 600; color: var(--ink);' }, w.hint),
-          CopyCommandBox.render(w.command))
-        pop.addEventListener('click', (ev) => ev.stopPropagation())
-        overlay.appendChild(pop)
-      }
+      overlay.appendChild(demoPop)
     }
     menus.renderHeaderButtons(hdrControls, overlay)
 
@@ -267,7 +260,7 @@ export class ReportShell {
         if (e.key === 'Escape' && SidePanel.isOpen()) SidePanel.close()
         else if (e.key === 'Escape' && state.openMenu !== null) {
           state.set({ openMenu: null })
-          rerender()
+          menus.syncMenus()
         }
       }
       window.onhashchange = () => {
@@ -280,7 +273,7 @@ export class ReportShell {
     content.addEventListener('click', () => {
       if (state.openMenu !== null) {
         state.set({ openMenu: null })
-        rerender()
+        menus.syncMenus()
       }
     })
 

@@ -15,7 +15,16 @@ import { TAGS, type Tag } from '../../../hooks/process/analysis/task-tags'
 /** the tags that say something went wrong; picking one keeps the whole of each task that has it */
 const PROBLEMS: Tag[] = ['failed', 'tool_error', 'blocked', 'correction']
 
+interface MenuEntry {
+  id: Exclude<ReportMenu, null>
+  btn: HTMLElement
+  panel: HTMLElement
+  draw: (panel: HTMLElement) => void
+}
+
 export class HeaderMenus {
+  private readonly menus: MenuEntry[] = []
+
   constructor(
     private readonly state: ReportState,
     private readonly data: ReportData,
@@ -23,6 +32,33 @@ export class HeaderMenus {
     private readonly onNavigate: (hash: string) => void,
     private readonly onRerender: () => void,
   ) {}
+
+  registerMenu(id: Exclude<ReportMenu, null>, btn: HTMLElement, panel: HTMLElement, draw: (panel: HTMLElement) => void): void {
+    this.menus.push({ id, btn, panel, draw })
+    if (this.state.openMenu === id) draw(panel)
+    else panel.setAttribute('hidden', '')
+    panel.addEventListener('click', (e: Event) => e?.stopPropagation?.())
+    btn.addEventListener('click', (e: Event) => {
+      e?.stopPropagation?.()
+      const next = this.state.openMenu === id ? null : id
+      this.state.set({ openMenu: next })
+      this.syncMenus()
+    })
+  }
+
+  syncMenus(): void {
+    for (const m of this.menus) {
+      const open = this.state.openMenu === m.id
+      m.btn.setAttribute('aria-expanded', String(open))
+      Dom.clear(m.panel)
+      if (open) {
+        m.panel.removeAttribute('hidden')
+        m.draw(m.panel)
+      } else {
+        m.panel.setAttribute('hidden', '')
+      }
+    }
+  }
 
   renderHeaderButtons(host: HTMLElement, overlay: HTMLElement): void {
     const searchBtn = this.menuButton('Search', 'search', overlay, (p) => this.drawSearch(p))
@@ -56,15 +92,7 @@ export class HeaderMenus {
       'aria-haspopup': 'true',
     }, text)
     const panel = Dom.el('div', { class: panelClass, role: 'dialog', 'data-menu': id })
-    if (this.state.openMenu === id) draw(panel)
-    else panel.setAttribute('hidden', '')
-    panel.addEventListener('click', (e: Event) => e?.stopPropagation?.())
-    btn.addEventListener('click', (e: Event) => {
-      e?.stopPropagation?.()
-      const next = this.state.openMenu === id ? null : id
-      this.state.set({ openMenu: next })
-      this.onRerender()
-    })
+    this.registerMenu(id, btn, panel, draw)
     anchor.appendChild(btn)
     anchor.appendChild(panel)
     return anchor
@@ -79,15 +107,8 @@ export class HeaderMenus {
       'aria-haspopup': 'true',
     }, text)
     const panel = Dom.el('div', { class: 'tm-popover', role: 'dialog', 'data-menu': id })
-    if (this.state.openMenu === id) draw(panel)
-    else panel.setAttribute('hidden', '')
+    this.registerMenu(id, btn, panel, draw)
     overlay.appendChild(panel)
-    btn.addEventListener('click', (e: Event) => {
-      e?.stopPropagation?.()
-      const next = this.state.openMenu === id ? null : id
-      this.state.set({ openMenu: next })
-      this.onRerender()
-    })
     return btn
   }
 
