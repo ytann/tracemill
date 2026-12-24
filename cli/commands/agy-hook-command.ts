@@ -1,6 +1,7 @@
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, rmSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
+import { AgyLiveGuard } from '../agy/agy-live-guard'
 import { CliArgs } from './cli-args'
 import type { CliEnv } from './cli-env'
 import { ImportAgyCommand } from './import-agy-command'
@@ -33,6 +34,8 @@ export class AgyHookCommand {
   private static async hook(env: CliEnv, deps: AgyHookDeps): Promise<number> {
     try {
       const payload = parse(await deps.stdin())
+      // a call that was asked about and declined in the turn's last step is counted here
+      if (payload !== null) await new AgyLiveGuard({ home: '', pipelineDir: env.pipelineDir, files: env.files, now: env.now }).flush(payload)
       if (payload !== null && typeof payload.transcriptPath === 'string') {
         const sibling = join(dirname(payload.transcriptPath), TRANSCRIPT)
         if (existsSync(sibling)) {

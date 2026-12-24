@@ -22,15 +22,19 @@ const recorder = (result = { status: 0, stdout: '', stderr: '' }) => {
 };
 
 describe('AgyPlugin', () => {
-  test('write creates the plugin manifest and the Stop hook beside it', () => {
+  test('write creates the plugin manifest and the hooks beside it', () => {
     const home = makeHome();
     try {
       new AgyPlugin(recorder().run, home, '/opt/bun/bin/bun').write();
       const dir = join(home, 'agy-plugin');
       expect(JSON.parse(readFileSync(join(dir, 'plugin.json'), 'utf8'))).toEqual({ name: 'tracemill' });
+      const live = [{ type: 'command', command: `'/opt/bun/bin/bun' '${join(home, 'cli', 'agy', 'agy-live-hook.ts')}'`, timeout: 10 }];
       expect(JSON.parse(readFileSync(join(dir, 'hooks.json'), 'utf8'))).toEqual({
         tracemill: {
           Stop: [{ type: 'command', command: `'/opt/bun/bin/bun' '${join(home, 'cli', 'main.ts')}' agy-hook`, timeout: 10 }],
+          PreToolUse: [{ matcher: '*', hooks: live }],
+          PostToolUse: [{ matcher: '*', hooks: live }],
+          PreInvocation: live,
         },
       });
     } finally {
