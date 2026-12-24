@@ -35,6 +35,7 @@ bun test cli/commands/doctor-command.spec.ts
 - Branch off `dev` (or the active integration branch) for each task: e.g. `feature/<name>` or `fix/<name>`.
 - Keep changes focused on one task per branch.
 - Open a pull request against `dev` and wait for checks and review before merging.
+- `main` holds released code. Only a pull request from `dev` goes into it, and each release is tagged there.
 
 ## Test-driven development (TDD)
 
