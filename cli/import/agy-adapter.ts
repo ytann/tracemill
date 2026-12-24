@@ -241,9 +241,20 @@ export class AgyAdapter implements HarnessAdapter {
       const args = typeof o.args === 'object' && o.args !== null && !Array.isArray(o.args)
         ? (o.args as Record<string, unknown>)
         : {}
-      out.push({ name: o.name, args })
+      out.push({ name: o.name, args: Object.fromEntries(Object.entries(args).map(([k, v]) => [k, AgyAdapter.decoded(v)])) })
     }
     return out
+  }
+
+  /** agy stores each argument as a JSON string; a long one is cut and no longer parses, so only its opening quote is dropped */
+  private static decoded(v: unknown): unknown {
+    if (typeof v !== 'string' || !v.startsWith('"')) return v
+    try {
+      const parsed: unknown = JSON.parse(v)
+      return typeof parsed === 'string' ? parsed : v
+    } catch {
+      return v.slice(1)
+    }
   }
 
   private static mapTool(name: string, args: Record<string, unknown>): {
