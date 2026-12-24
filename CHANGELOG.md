@@ -11,7 +11,6 @@ All notable changes to Tracemill are documented here. Format follows [Keep a Cha
 
 - **Tracemill now installs into Antigravity (`agy`):** `npx tracemill@beta install agy`. It needs `agy`, Node 18+ and bun, not Claude Code. Every `agy` session is then recorded, and the page is rebuilt after each turn at `~/.claude/pipeline/viewer/<project folder name>.html`. `update agy` and `uninstall agy` update or remove the plugin; logs stay.
 - The judge stays off unless you turn it on. The status line and on-screen warnings are Claude Code only for now.
-- **Guards act in `agy`:** rules switched on with `guards` apply to your `agy` sessions too.
 - **`apply` reaches `agy`:** for an `agy` project the rule goes to `~/.gemini/config/rules/tracemill.md`, with the same typed confirmation and `undo`.
 - **`lab` and `prove` work with `agy`:** the guard under test acts inside the run, and tokens and failed tool calls are read from `--output-format stream-json`.
 - `import-agy --recent` says how many older sessions `--max` left out, and `--build` builds a report for every project.
