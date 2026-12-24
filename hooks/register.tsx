@@ -10,6 +10,7 @@ import { JudgeConsent } from './judge-consent'
 import { GuardFile } from './process/guard/guard-file'
 import { GuardRecorder } from './process/guard/guard-recorder'
 import { LiveGuards, type LiveDecision } from './process/guard/live-guards'
+import { SessionNotice } from './session-notice'
 import { REPLY_SCHEMA, StageSetup } from './stage-setup'
 import { StatusLineHook } from './status-line/status-line-hook'
 import { TracemillCommand } from './tracemill-command'
@@ -99,6 +100,23 @@ async function loadGuards($: EngineInterface): Promise<void> {
   guards = { rules, record: new GuardRecorder(new ModFileStore(hostOf($).fs), dir, name, session) }
 }
 
+/** The one line the last build left for this project (see NoticeBuilder), unless `warnings` is off. */
+async function showNotice($: EngineInterface): Promise<void> {
+  const name = nameOf(projectFolder())
+  const home = (await $.env.get('HOME')) ?? ''
+  if (name === '' || home === '') return
+  const dir = `${home}/.claude/pipeline`
+  let config = ConfigLoader.merge(null)
+  try { config = ConfigLoader.merge(JSON.parse(String(await $.fs.read(`${dir}/process-config.json`)))) } catch { /* defaults */ }
+  if (!config.warnings) return
+  const host = {
+    read: (path: string) => $.fs.read(path),
+    write: (path: string, data: string) => $.fs.write(path, data),
+    toast: (text: string) => $.ui.toast(text),
+  }
+  await new SessionNotice(host, dir, () => $.clock.now()).show(name)
+}
+
 /** In a lab run (`lab run` sets TRACEMILL_LAB), loads the rule file it names; `none` is a run without a rule. False in any other session. */
 async function openLab($: EngineInterface): Promise<boolean> {
   const path = (await $.env.get('TRACEMILL_LAB')) ?? ''
@@ -134,9 +152,12 @@ async function buildViewer($: EngineInterface, name: string): Promise<{ path: st
   return { path: /^wrote (.+)$/m.exec(built.stdout)?.[1] ?? '', count: /^(\d+) events$/m.exec(built.stdout)?.[1] ?? '0', missing: false, error: '' }
 }
 
-async function openFile($: EngineInterface, path: string): Promise<void> {
+/** false when the opener could not run or reported a failure, as on a computer without a desktop */
+async function openFile($: EngineInterface, path: string): Promise<boolean> {
   const platform = (await $.session.machine()).system
-  await quietly(() => $.process.run([platform === 'Darwin' ? 'open' : 'xdg-open', path]))
+  let opened = false
+  await quietly(async () => { opened = (await $.process.run([platform === 'Darwin' ? 'open' : 'xdg-open', path])).exitCode === 0 })
+  return opened
 }
 
 async function welcome($: EngineInterface): Promise<void> {
@@ -243,6 +264,8 @@ export const register: Register = on => {
     placed = (mine !== '' && (await open($, mine))) || (await open($, e.cwd))
     // once per session: looking at another project's manifest must not change the rules, or forget what was read
     await quietly(() => loadGuards($))
+    // read before the build below writes the next one, so starting is not slowed
+    if (e.isInteractive) await quietly(() => showNotice($))
     // after the project is chosen, so the build names the same folder as the log
     void quietly(() => autoBuild($, true))
     void quietly(() => refreshRankCache($))
@@ -262,8 +285,8 @@ export const register: Register = on => {
     if (!built.path) return shown(built.missing ? 'The viewer needs bun. Install it from https://bun.sh, then run /process-view again.' : `Viewer failed: ${built.error}`)
     const path = built.path
     const count = built.count
-    await openFile($, path)
-    return shown(`Viewer for ${name}: ${path} (${count} events). Opened in your browser.`)
+    const opened = await openFile($, path)
+    return shown(`Viewer for ${name}: ${path} (${count} events). ${opened ? 'Opened in your browser.' : 'Could not open a browser. Open the file yourself.'}`)
   })
 
   on('command.run', { command: 'tracemill' }, async ($, e) =>

@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, isAbsolute } from 'node:path'
 
 import { GuardFile } from '../../hooks/process/guard/guard-file'
+import { AgyWorkspaceHook } from './agy-workspace-hook'
 import type { RunLedger } from '../harness/run-ledger'
 import type { RunRecord } from '../harness/run-record'
 import type { LabHarness, LabPlan, LabTask } from './lab-plan'
@@ -150,6 +151,15 @@ export class LabRunner {
   private async inCopy(plan: LabPlan, job: LabJob, base: RunBase, copy: string, env: Record<string, string>, broken: (reason: string) => RunRecord): Promise<RunRecord> {
     const argv = job.harness.command.map((a) => a.replaceAll('{prompt}', () => job.task.prompt).replaceAll('{dir}', () => copy))
     let agent: ProcessResult
+    let unhook = async (): Promise<void> => {}
+    // agy reads no TRACEMILL_LAB by itself; every setup gets the same hook, which does nothing without a rule
+    if (plan.harnesses.some((h) => h.guard !== undefined) && AgyWorkspaceHook.isAgy(job.harness.command)) {
+      try {
+        unhook = await AgyWorkspaceHook.add(copy)
+      } catch (e) {
+        return broken(`guard hook could not be added: ${LabRunner.message(e)}`)
+      }
+    }
     try {
       agent = await this.deps.runner.run(argv, { cwd: copy, env, timeoutMs: plan.timeoutMs })
     } catch (e) {
@@ -159,6 +169,7 @@ export class LabRunner {
     // checked before the protected files are put back from there
     if ((await this.deps.seals.changed([job.task])).length > 0) return broken('it changed the task folder')
     try {
+      await unhook()
       await LabRunner.restore(job.task, copy)
     } catch (e) {
       return broken(`protected file could not be put back: ${LabRunner.message(e)}`)

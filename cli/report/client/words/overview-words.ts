@@ -29,9 +29,9 @@ export class OverviewWords {
 
   /** the fix for a broken built-in rule: one line to add to CLAUDE.md */
   static readonly RULE_FIX: Record<string, string> = {
-    'read-before-edit': 'add to CLAUDE.md: read a file before you edit it',
-    'test-before-commit': 'add to CLAUDE.md: run the tests before each commit',
-    'stop-after-two-failures': 'add to CLAUDE.md: after two failures in a row, stop and ask',
+    'read-before-edit': 'add to your rules file: read a file before you edit it',
+    'test-before-commit': 'add to your rules file: run the tests before each commit',
+    'stop-after-two-failures': 'add to your rules file: after two failures in a row, stop and ask',
   }
 
   /** "the last 7 days", but "all history" without "the" */

@@ -9,11 +9,20 @@ This document lists the tested runtimes, required Claude Code plugin host capabi
 | Bun | `1.3.14` | Used to run the CLI (`cli/main.ts`) and `bun test`. Older Bun versions were not tested in this environment. |
 | Node.js | `v24.22.1` | `package.json` declares `"engines": { "node": ">=18" }`. Used by the installer (`bin/install.mjs`). |
 | Claude Code | `2.1.353` | Plugin host version available in the test environment. |
+| Antigravity `agy` | `1.6.4` | Transcript import, the recording plugin's files, rules loading and lab hooks, on Linux. |
 
 ## Additional supported editors & CLIs
 
 - **Claude Code for VS Code** (and Insiders, VSCodium, Cursor, Windsurf) — shares `~/.claude/` config, hooks, plugins, and `projects/*.jsonl` transcripts with the CLI. When `claude` is not on `PATH`, `npx tracemill` auto-detects the bundled extension binary (or accepts `CLAUDE_BIN=/path/to/claude`).
-- **Antigravity (`agy` CLI)** — import local sessions read-only and build reports in one command with `npx tracemill@beta import-agy --recent 30 --build`. Switch the judge to your signed-in `agy` CLI (Gemini Hydrogen default) with `npx tracemill@beta config judge agy --confirm-send-data`.
+- **Antigravity (`agy` CLI)** — `npx tracemill@beta install agy` records every session; `import-agy` reads past ones. It needs no Claude Code. See [Antigravity (agy)](install.md#antigravity-agy).
+
+## Antigravity (agy): what works
+
+| Works | Not yet |
+| --- | --- |
+| Recording, the report page, `gaps`, `guards` (also acting in your sessions), `compare`, `export`, `lab`, `prove`, `apply` and `undo`, the judge | The status line, on-screen warnings, slash commands |
+
+`backfill` and `recover commits` read Claude Code transcripts only. For `agy`, `import-agy` does what `backfill` does.
 
 ## Required Claude Code plugin host capabilities
 

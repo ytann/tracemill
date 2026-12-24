@@ -16,7 +16,7 @@ import type { FetchFn } from './openai-caller'
 export interface JudgeChoice { judge: JudgeAdapter | null; reason: string; offer: FoundModel | null }
 
 const NO_CLAUDE = 'Claude is not available on this machine (the claude command was not found), so the judge is off (agy users can allow it with: config judge agy --confirm-send-data)'
-const NOT_ASKED = 'nobody has turned it on. It sends steps and finished tasks to your own Claude; to allow it run: config judge claude'
+const NOT_ASKED = 'nobody has turned it on. It sends steps and finished tasks to the model you choose; to allow it run: config judge claude (your own Claude) or config judge agy --confirm-send-data (your own agy)'
 const TURNED_OFF = 'you turned it off. To turn it on run: config judge claude'
 const JEV_NOT_ALLOWED = 'jev sends your steps and tasks to TypeSafe; to allow it run: config judge jev --confirm-send-data'
 const NO_AGY = 'agy is not available on this machine (the agy command was not found), so the judge is off'

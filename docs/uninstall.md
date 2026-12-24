@@ -7,7 +7,7 @@ Removing the Tracemill plugin does **not** delete your recorded data. Your logs,
 ### If installed via npm (`npx tracemill`)
 
 ```sh
-npx tracemill uninstall
+npx tracemill@beta uninstall
 ```
 
 This runs:
@@ -16,7 +16,7 @@ This runs:
 2. `claude plugin marketplace remove pipeline`
 3. Removes the plugin install folder (`~/.claude/pipeline-plugin`, or `$CLAUDE_PROCESS_VIEW_HOME` if you set it).
 
-If `npx tracemill uninstall` warns that the folder is not an earlier Tracemill install, it leaves that folder untouched.
+If `npx tracemill@beta uninstall` warns that the folder is not an earlier Tracemill install, it leaves that folder untouched.
 
 ### If installed from the Claude Code marketplace
 
@@ -26,6 +26,18 @@ claude plugin marketplace remove pipeline
 ```
 
 Start a new Claude Code session afterward so the hooks are no longer loaded.
+
+`npx tracemill@beta uninstall` also removes the `agy` plugin when you installed it. If `agy` is not on your `PATH`, nothing is removed, so put it there first. If you only use `agy`, this removes everything but your logs.
+
+### Antigravity (agy) only
+
+```sh
+npx tracemill@beta uninstall agy
+```
+
+This runs `agy plugin uninstall tracemill`. The program folder (`~/.claude/pipeline-plugin`) and your logs are kept. To remove the program too, run `npx tracemill@beta uninstall` instead.
+
+Rules you added with `apply` stay in `~/.gemini/config/rules/tracemill.md`. Take one back with `undo <id>`, or delete the file.
 
 ## 2. What stays on your machine
 

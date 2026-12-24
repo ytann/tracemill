@@ -2,7 +2,7 @@ import { ErrorKinds } from '../error-kind'
 import type { GuardRule } from './guard-rule'
 import { GuardEngine } from './guard-engine'
 import type { GuardMode, LiveGuard } from './guard-file'
-import { GuardHistory } from './guard-history'
+import { GuardHistory, type GuardCall } from './guard-history'
 import { GuardSteps, type GuardStep } from './guard-steps'
 
 /** one line of a session's record: a rule fired on a call; ok says how the call then went, null when it did not run or nobody knows */
@@ -52,13 +52,20 @@ export class LiveGuards {
     return /^(?:error: )?permission (?:to use|for this action)\b/i.test(errorText.trim()) || ErrorKinds.of(errorText, false) === 'cancelled'
   }
 
-  /** remembers a call that ran. When a chain fails, which part failed is not known */
-  after(tool: string, input: unknown, agent: string, ok: boolean): void {
+  /** remembers a call that ran, and gives what it added. When a chain fails, which part failed is not known */
+  after(tool: string, input: unknown, agent: string, ok: boolean): GuardCall[] {
     const steps = GuardSteps.of(tool, input)
+    const worked = LiveGuards.outcomes(steps)
+    const calls = steps.map((s, i): GuardCall => ({ ...s.step, ok: ok ? worked[i]! : steps.length === 1 ? false : null }))
+    this.remember(agent, calls)
+    return calls
+  }
+
+  /** puts back calls seen before: by `after`, maybe in another process */
+  remember(agent: string, calls: GuardCall[]): void {
     const history = this.histories.get(agent) ?? new GuardHistory()
     this.histories.set(agent, history)
-    const worked = LiveGuards.outcomes(steps)
-    steps.forEach((s, i) => history.add({ ...s.step, ok: ok ? worked[i]! : steps.length === 1 ? false : null }))
+    for (const c of calls) history.add(c)
   }
 
   /** walks a chain once: a step sees the calls before it, where an earlier part of the chain worked for certain only while `&&` joins them */

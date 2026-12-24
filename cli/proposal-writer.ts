@@ -4,13 +4,14 @@ import { join } from 'node:path'
 import type { Proposal } from '../hooks/process/analysis/proposals'
 import type { FileStore } from '../hooks/process/file-store'
 import type { InstallLog } from './installs/install-log'
+import { RuleTarget } from './rule-target'
 import { Undoer } from './installs/undoer'
 
 export interface WriteResult { ok: boolean; message: string }
 
 const HEADING = '## Process tracking guardrails'
 const TEXT_MAX = 500
-const TARGETS = ['~/.claude/CLAUDE.md', '~/.claude/skills/softdev/SKILL.md']
+const TARGETS = ['~/.claude/CLAUDE.md', '~/.claude/skills/softdev/SKILL.md', RuleTarget.AGY]
 
 /** Appends an approved guardrail to a proposal's target file. Nothing else is written. */
 export class ProposalWriter {

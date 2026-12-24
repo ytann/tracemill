@@ -3,6 +3,7 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 
 import { AppliedFile } from '../applied-file'
+import { NoticeBuilder } from '../notices/notice-builder'
 import { GuardStatus } from '../guards/guard-status'
 import { ReportDatabase } from '../report/report-database'
 import type { ReportBuildInput } from '../report/report-data'
@@ -98,6 +99,15 @@ export class ViewCommand {
       const mdPath = ReportFile.path(path)
       await ReportExporter.writeMarkdown(env, mdPath, data)
       env.out(`report ${mdPath}`)
+    }
+    // the project's own page, from its own logs: not a copy asked for elsewhere or a comparison
+    if (compare === undefined && a.flag('--out') === undefined && env.eventsRoot === `${env.pipelineDir}/events`) {
+      try {
+        await NoticeBuilder.run(env, { caseName: name, events, config, finishedTotal: data.score?.counts.finishedTotal ?? null })
+      } catch (e) {
+        // the page is written: the line for the next start is not worth failing it
+        env.err(`session notice not written: ${e instanceof Error ? e.message : String(e)}`)
+      }
     }
     if (events.length > config.scale.maxEvents) {
       env.out(`warning: viewer shows a subset, the last ${config.scale.maxEvents} of ${events.length} events`)

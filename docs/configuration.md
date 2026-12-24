@@ -48,7 +48,7 @@ The first 15 keys can be updated with `tracemill config <key> <value>` or `/trac
 | `stages.commands` | none | Command or skill name to the stage it starts, used when stages are inferred. |
 | `rules.off` | none | Built-in rules to switch off: `test-before-commit`, `read-before-edit`, `stop-after-two-failures`. |
 | `rules.custom` | none | Your own rules, such as `{ "name": "Look before commit", "before": "Commit", "needs": "Read code" }`. |
-| `warnings` | `true` | A notice on screen when a step of the current task keeps failing. |
+| `warnings` | `true` | A notice on screen when a step of the current task keeps failing, and the one line at session start (Claude Code). |
 | `mapping` | built in | Rules that turn tool calls into named steps such as "Run tests". |
 | `signals` | metadata on, text off | Booleans: `permissions`, `hooks`, `mcp`, `cache`, `timing`, `git`, `tests` (on), `content`, `thinking` (off). |
 | `rotation` | 50 MB, keep 5 | Log rotation (`maxBytes`, `keep`). |
@@ -106,7 +106,7 @@ bun cli/main.ts import-agy --recent <days> [--max <n>] [--agy-dir <path>] [--roo
 bun cli/main.ts export <case> --format csv|xes [--with-text] [--out <file>]              # export CSV or XES (--with-text adds prompts)
 bun cli/main.ts compare <caseA> <caseB> [--root <eventsRoot>]                            # compare two cases by stage
 bun cli/main.ts compare <case> --by harness|model|branch|run [--sides a,b] [--only dim=value] [--format md|csv|json] [--root <eventsRoot>]  # compare by problem type
-bun cli/main.ts apply <proposal id> --text "<text>" [--case <case>] [--root <eventsRoot>]  # append an approved proposal to CLAUDE.md
+bun cli/main.ts apply <proposal id> --text "<text>" [--case <case>] [--agent claude|agy] [--root <eventsRoot>]  # append an approved proposal to CLAUDE.md, or for agy to ~/.gemini/config/rules/tracemill.md
 bun cli/main.ts undo [<id>] [--case <case>]   # list what was installed (rule lines, guards), or take one back
 bun cli/main.ts migrate [--root <eventsRoot>]                                            # back up logs and build trajectories.db
 bun cli/main.ts restore [--logs <backupDir>] [--force] [--root <eventsRoot>]             # rebuild db (or restore logs first with --logs)
