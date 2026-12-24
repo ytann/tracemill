@@ -296,7 +296,8 @@ A failed step is named by its one-word reason where the logs have it (for exampl
 
 `guards <case>` proposes a few guard rules from the mistakes in your logs, such as reading a file before editing it. Each one is tried on your past sessions first: how often it would have stepped in on a step that then failed, and how often on a step that worked. For a habit, such as running tests before a commit, it says how often it would have asked, and leaves the choice to you.
 
-Every rule is off until you switch it on, and a change counts from the next session:
+Every rule is off until you switch it on, and a change counts from the next session. Rules act in Claude Code and in `agy` (with the plugin installed).
+
 
 - `guards <case> --watch <id>` counts what the rule would have done in real sessions and changes nothing.
 - `guards <case> --on <id>` lets it act: a refusal with the reason, a question to you, or a hint after the step. A rule that refuses steps can only be switched on when its past or watched numbers earned it.
@@ -339,11 +340,33 @@ A run that changes its task folder or the list of runs does not count, and the l
 
 That catches changes, not reading: the agent's command runs with your own rights, so it could look up a protected test or a sealed task by its full path, and it can change anything you can. For results you publish, run the lab in a container that holds nothing else. Use a throwaway machine or a container for a plan you did not write.
 
+### An agy plan
+
+Both setups call `agy` in print mode with the same `model`. Here the second one also reads a rules file the task folder does not have by default:
+
+```json
+{
+  "v": 1, "name": "agy-lab", "seed": 7, "repeats": 3, "timeoutMs": 600000, "checkTimeoutMs": 60000,
+  "tasks": [
+    { "id": "fix-parse", "set": "check", "dir": "tasks/fix-parse", "prompt": "Make the tests pass.", "check": ["bun", "test"], "protect": ["test/parse.test.ts"] }
+  ],
+  "harnesses": [
+    { "id": "bare", "model": "agy-default", "command": ["agy", "-p", "{prompt}", "--output-format", "stream-json", "--dangerously-skip-permissions"] },
+    { "id": "with-rules", "model": "agy-default", "command": ["sh", "-c", "mkdir -p .agents/rules && cp \"$HOME/my-rules.md\" .agents/rules/ && exec agy -p \"$0\" --output-format stream-json --dangerously-skip-permissions", "{prompt}"] }
+  ]
+}
+```
+
+- `--output-format stream-json` gives the tokens and the failed tool calls. With `json` you get the tokens only; with plain text, neither.
+- `model` is a label. To fix the model, add `"--model", "<name from agy models>"` to each command.
+- `--dangerously-skip-permissions` lets `agy` run commands with nobody there to answer. It runs with your own rights, so use a container or a throwaway machine for tasks you did not write. Leave it out if your `agy` settings already allow what the tasks need.
+- Every run uses your signed-in `agy` and counts against its quota. Your rules in `~/.gemini/config/` apply to every setup.
+
 ## Prove a guard
 
 `prove <case> <guard> --plan <plan.json>` tests whether a guard helps, with the same tasks run with it and without it.
 
-1. Write a lab plan with one harness: the command that starts Claude Code with Tracemill in it. Give it tasks with `"set": "check"` that you did not use to find the guard. The first test of a project needs at least 8.
+1. Write a lab plan with one harness: the command that starts Claude Code with Tracemill in it, or `agy` (see [An agy plan](#an-agy-plan); the word `agy` must be in the command, or the guard is not put in). Give it tasks with `"set": "check"` that you did not use to find the guard. The first test of a project needs at least 8.
 2. `prove demo read-before-edit --plan plan.json` writes a second plan next to it: your setup, and your setup with the guard. Run that one with `lab run`.
 3. Run `prove` again with the new plan. It counts the tasks only one side passed and says "Proven" or "Not proven".
 
@@ -356,6 +379,7 @@ That catches changes, not reading: the agent's command runs with your own rights
 - A guard that was tested and not proven cannot be switched on, only watched. You can still switch on an untested one; `guards` then says there is no proof yet.
 - A guard that asks you (such as running tests before a commit) cannot be tested: nobody is there to answer.
 - In these runs Tracemill loads only the guard under test and adds nothing to your own logs.
+- With `agy`, the lab puts the guard into each run's copy as a workspace hook (`.agents/hooks.json`), in both setups alike, and takes it out before the check.
 - "Proven" means it helped on those tasks with that model. It says nothing about other work.
 
 The record is `~/.claude/pipeline/proofs/<case>.jsonl`.

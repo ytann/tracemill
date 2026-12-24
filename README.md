@@ -21,7 +21,7 @@ alt="The Tracemill overview of a made-up project: a score of 90, the things to f
 npx tracemill@beta
 ```
 
-Tracemill records your Claude Code sessions and turns them into one page you can open offline. Say yes when it offers to read your past sessions, and you have a report right away. Your logs stay on your machine.
+Tracemill records your Claude Code or Antigravity (`agy`) sessions and turns them into one page you can open offline. Say yes when it offers to read your past sessions, and you have a report right away. Your logs stay on your machine.
 
 ## See where it goes round in loops
 
@@ -77,17 +77,18 @@ Changed a rule, a model or a branch? **Before and after** puts the two side by s
 
 ## Get going
 
-You need Claude Code and Node 18 or newer. The page also needs [bun](https://bun.sh), and the installer asks before adding it.
+You need Claude Code (or `agy`, see the table) and Node 18 or newer. The page also needs [bun](https://bun.sh), and the installer asks before adding it.
 
 | | |
 |---|---|
 | Look first, on made-up data | [Open the live demo](https://ytann.github.io/tracemill/demo/), or `npx tracemill@beta demo --out demo.html` (needs bun, installs nothing) |
 | Install or update | `npx tracemill@beta` or `npx tracemill@beta update` |
 | Open your report | `/process-view` in Claude Code |
+| Use it with Antigravity (`agy`) | `npx tracemill@beta install agy` ([steps](docs/install.md#antigravity-agy)) |
 | Change a setting | `/tracemill <setting> <value>` |
 | Remove it | `npx tracemill@beta uninstall` (your logs stay until you delete them) |
 
-Tested on Linux, less on macOS. Windows is untested. For VS Code, Antigravity and the stable version, see [Install](docs/install.md).
+Tested on Linux, less on macOS. Windows is untested. With `agy` you do not need Claude Code; the status line and on-screen warnings are Claude Code only for now. For VS Code, Antigravity and the stable version, see [Install](docs/install.md).
 
 **Read on:** [Guide](docs/guide.md) · [Configuration](docs/configuration.md) · [Privacy](docs/privacy.md) · [Import other logs](docs/import-format.md) · [Troubleshooting](docs/troubleshooting.md)
 
@@ -117,7 +118,7 @@ That is two builds against one: a reason to test it properly, not a result. Reus
 |---|---|---|
 | Find repeated mistakes and draft a fix | Yes | |
 | Test a guard with and without it (`prove`) | Yes | |
-| Run the same tasks with two harnesses (`lab`) | Yes, but not yet tried with a live agent | |
+| Run the same tasks with two harnesses (`lab`) | Yes, but only tried on one tiny task with `agy` | |
 | Fixes that are built, tested and kept or removed on their own | | Shown in the demo with sample data |
 | Mistakes across all your projects | | Yes |
 | Your own rules checked against what the agent did | | Yes, only after you say yes |
@@ -212,6 +213,6 @@ bun scripts/readme-visuals.ts         # record the pictures above again
 
 ## Tell us what you think
 
-Something broke, or a finding looks wrong? [Open an issue](https://github.com/ytann/tracemill/issues) with your OS and `claude --version`. Read a report before you share it: it contains your prompts.
+Something broke, or a finding looks wrong? [Open an issue](https://github.com/ytann/tracemill/issues) with your OS and `claude --version` (or `agy --version`). Read a report before you share it: it contains your prompts.
 
 MIT. See [LICENSE](LICENSE).

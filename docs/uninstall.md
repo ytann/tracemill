@@ -27,6 +27,18 @@ claude plugin marketplace remove pipeline
 
 Start a new Claude Code session afterward so the hooks are no longer loaded.
 
+`npx tracemill uninstall` also removes the `agy` plugin when you installed it and `agy` is on your `PATH`.
+
+### Antigravity (agy) only
+
+```sh
+npx tracemill@beta uninstall agy
+```
+
+This runs `agy plugin uninstall tracemill`. The program folder (`~/.claude/pipeline-plugin`) and your logs are kept. Delete the folder by hand if you do not use Tracemill with Claude Code.
+
+Rules you added with `apply` stay in `~/.gemini/config/rules/tracemill.md`. Take one back with `undo <id>`, or delete the file.
+
 ## 2. What stays on your machine
 
 Everything under `~/.claude/pipeline/` stays untouched until you choose to delete it:

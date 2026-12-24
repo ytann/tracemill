@@ -38,6 +38,19 @@ npx tracemill@beta doctor --json
 | Logs contain truncated/corrupt lines | `[fail] warnings: N malformed event line(s) skipped` | Malformed lines are safely skipped when reading and never printed by `doctor`. If caused by a sudden crash or full disk, free disk space and run `npx tracemill@beta restore`. |
 | Event files cannot be opened | `[fail] warnings: N unreadable event file(s)` | Check file ownership and permissions under `~/.claude/pipeline/events/` and verify the disk is healthy. |
 
+## Antigravity (agy)
+
+The `doctor` fixes above that say to start a Claude Code session are for Claude Code.
+
+| Symptom | Fix |
+| --- | --- |
+| No page | Check that you ran `npx tracemill@beta install agy` and that bun is installed. Then finish one turn in `agy`. |
+| Cannot find the page | It is at `~/.claude/pipeline/viewer/<project folder name>.html`, under `~/.claude` even if you only use `agy`. |
+| Page looks old | It is rebuilt after each turn. Refresh it in the browser. |
+| No slash command | `agy` has none. Open the file. |
+| No status line or on-screen warnings | These are Claude Code only for now. |
+| A guard does not act | Run `npx tracemill@beta update agy`, then start a new session in the project folder. |
+
 ## An import or the judge failed in the background
 
 An import (`ingest`) or a background judge run (`judge run`) runs with no terminal to show its errors, so it leaves a short notice instead.
@@ -67,6 +80,6 @@ Before it writes, the command backs up the whole event folder under `~/.claude/p
 
 Open a [bug report](https://github.com/ytann/tracemill/issues/new?template=bug_report.md) with:
 
-- Your OS and `claude --version`
+- Your OS and `claude --version` (or `agy --version`)
 - The output of `npx tracemill@beta doctor --json` (read it first to verify no paths or names you want private appear)
 - The exact command and error message
