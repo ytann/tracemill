@@ -2,6 +2,12 @@
 
 All notable changes to Tracemill are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.0-beta.3
+
+- **The report no longer seems to reload** when you open Search, Export, Settings, Sessions, Filters or Demo. Each of those redrew the whole page, so its animations played again. Thanks to @aditya12398.
+- **A relative project folder now works** when reading past sessions, for example `backfill .` or `./my-project`. Thanks to @aditya12398.
+- `view` and `demo` work out the report once, not twice, so they finish sooner.
+
 ## 1.0.0-beta.2
 
 - **You can see who decided each task.** Score has a new Judge page. Your own mark comes first, then tests, commits and corrections, then the judge, and only for tasks the logs cannot settle. Tasks nobody can settle are left out. Where the judge disagrees, the page lists it and the score does not move.
