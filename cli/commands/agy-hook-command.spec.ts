@@ -159,7 +159,7 @@ describe('AgyHookCommand: the record step', () => {
   test('a fresh lock held by someone else makes the step wait, then it runs', async () => {
     const dir = makeTemp()
     const file = makeSession(dir, 'conv-5')
-    const lock = join(dir, 'agy-conv-5.lock')
+    const lock = join(dir, 'agy-record.lock')
     writeFileSync(lock, '4242')
     setTimeout(() => rmSync(lock, { force: true }), 700)
     const { env } = makeEnv(dir)
@@ -172,7 +172,7 @@ describe('AgyHookCommand: the record step', () => {
   test('a stale lock, older than 5 minutes, is removed and the step runs at once', async () => {
     const dir = makeTemp()
     const file = makeSession(dir, 'conv-6')
-    const lock = join(dir, 'agy-conv-6.lock')
+    const lock = join(dir, 'agy-record.lock')
     writeFileSync(lock, '4242')
     const old = new Date(Date.now() - 10 * 60_000)
     utimesSync(lock, old, old)
@@ -207,4 +207,21 @@ test('agy-hook: a turn of a lab run is not recorded into the user\'s logs', asyn
   }
   expect(spawned).toEqual([])
   expect(out).toEqual(['{}', '{}'])
+})
+
+test('agy-hook: the judge\'s own agy calls are not recorded as sessions', async () => {
+  const dir = makeTemp()
+  writeFileSync(join(dir, 'transcript.jsonl'), sampleTranscript)
+  const { env } = makeEnv(join(dir, 'pipeline'))
+  const at = (workspace: string) => makeDeps(JSON.stringify({ transcriptPath: join(dir, 'transcript_full.jsonl'), workspacePaths: [workspace] }))
+  const named = at('/tmp/tracemill-judge-agy')
+  await AgyHookCommand.run([], env, named.deps)
+  const marked = at('/work/app')
+  process.env.TRACEMILL_JUDGE = '1'
+  try {
+    await AgyHookCommand.run([], env, marked.deps)
+  } finally {
+    delete process.env.TRACEMILL_JUDGE
+  }
+  expect([...named.spawned, ...marked.spawned]).toEqual([])
 })

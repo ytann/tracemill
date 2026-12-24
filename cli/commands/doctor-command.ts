@@ -274,7 +274,7 @@ export class DoctorCommand {
       label: 'Recorder events (last 7 days)',
       status: 'fail',
       detail: '0 events in the last 7 days',
-      fix: 'start a new Claude Code session to record events, or run backfill --recent 30',
+      fix: 'start a new agent session to record events, or run backfill --recent 30',
     }
   }
 
@@ -619,7 +619,7 @@ export class DoctorCommand {
         label: 'Newest event',
         status: 'fail',
         detail: 'none',
-        fix: 'start a Claude Code session or run backfill --recent 30',
+        fix: 'start an agent session, or run backfill --recent 30 (import-agy --recent 30 for agy)',
       }
     }
     return {

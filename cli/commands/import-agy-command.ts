@@ -284,6 +284,7 @@ export class ImportAgyCommand {
       const info = meta.get(id)
       const effectiveMs = Math.max(mtimeMs, info?.lastModifiedMs ?? 0)
       if (effectiveMs < cutoff) continue
+      if (info?.caseName.startsWith('tracemill-judge')) continue
       found.push({
         id,
         file,

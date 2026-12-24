@@ -1,8 +1,8 @@
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, rmSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import { AgyLabEnv } from '../agy/agy-lab-env'
 import { AgyLiveGuard } from '../agy/agy-live-guard'
+import { AgyOwnRun } from '../agy/agy-own-run'
 import { CliArgs } from './cli-args'
 import type { CliEnv } from './cli-env'
 import { ImportAgyCommand } from './import-agy-command'
@@ -33,18 +33,18 @@ export class AgyHookCommand {
   }
 
   private static async hook(env: CliEnv, deps: AgyHookDeps): Promise<number> {
-    if (AgyLabEnv.inside()) {
-      env.out('{}')
-      return 0
-    }
     try {
       const payload = parse(await deps.stdin())
+      const workspace = Array.isArray(payload?.workspacePaths) ? payload.workspacePaths[0] : undefined
+      if (AgyOwnRun.is(workspace ?? payload?.cwd)) {
+        env.out('{}')
+        return 0
+      }
       // a call that was asked about and declined in the turn's last step is counted here
       if (payload !== null) await new AgyLiveGuard({ home: '', pipelineDir: env.pipelineDir, files: env.files, now: env.now }).flush(payload)
       if (payload !== null && typeof payload.transcriptPath === 'string') {
         const sibling = join(dirname(payload.transcriptPath), TRANSCRIPT)
         if (existsSync(sibling)) {
-          const workspace = Array.isArray(payload.workspacePaths) ? payload.workspacePaths[0] : undefined
           deps.spawnDetached(['agy-hook', '--record', sibling, '--case', ImportAgyCommand.caseName(workspace ?? payload.cwd)])
         }
       }
@@ -65,7 +65,8 @@ export class AgyHookCommand {
     }
     // import and view print their lines for a person at a terminal; here only their errors are kept
     const quiet: CliEnv = { ...env, out: () => {}, err: (m) => log(env, m) }
-    const lock = join(env.pipelineDir, `agy-${ImportAgyCommand.sessionIdFromPath(file)}.lock`)
+    // one lock for all: every record step writes the same database and pages
+    const lock = join(env.pipelineDir, 'agy-record.lock')
     try {
       if (!(await AgyHookCommand.take(lock))) {
         log(env, `record: gave up waiting for ${lock}`)

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Installs the pipeline plugin into Claude Code, or the agy plugin into Antigravity (`install agy`). No dependencies.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +43,16 @@ const requireAgy = () => {
 const uninstallAgy = () => {
   const done = agyPlugin().uninstall();
   // already gone is what was asked for
-  if (done.status !== 0 && !/not (?:found|installed)/i.test(agyOutput(done))) die(`not removed, agy plugin uninstall failed:\n${agyOutput(done)}`);
+  if (done.status !== 0 && !/plugin ["']?tracemill["']? (?:is )?not (?:found|installed)/i.test(agyOutput(done))) die(`not removed, agy plugin uninstall failed:\n${agyOutput(done)}`);
+};
+const hasAgyPlugin = () => existsSync(join(home, 'agy-plugin'));
+// claude itself may be missing now, so its own list says whether the Claude Code plugin was ever installed here
+const claudeListsIt = () => {
+  try {
+    return readFileSync(join(homedir(), '.claude', 'plugins', 'installed_plugins.json'), 'utf8').includes('"pipeline');
+  } catch {
+    return false;
+  }
 };
 const removeHome = () => {
   if (!new InstallFolder(home).mayReplace()) die(`${home} is not empty and is not an earlier install, so it is left alone. If it is a broken Tracemill install, delete that folder and run this again; or set CLAUDE_PROCESS_VIEW_HOME to a new folder.`);
@@ -57,6 +66,8 @@ const copyProgram = () => {
 if (target === 'agy' && cmd === 'uninstall') {
   requireAgy();
   uninstallAgy();
+  // without its folder a later update has nothing to bring back
+  rmSync(join(home, 'agy-plugin'), { recursive: true, force: true });
   say('removed the agy plugin. The program and your logs in ~/.claude/pipeline are kept.');
 } else if (target === 'agy' && (cmd === 'install' || cmd === 'update')) {
   console.log('\nTracemill: local telemetry for coding harnesses\n');
@@ -78,8 +89,15 @@ if (target === 'agy' && cmd === 'uninstall') {
       later: 'import-agy --recent 30 --view',
     }).offer(home);
   }
+} else if (cmd === 'uninstall' && !found && hasAgyPlugin() && !claudeListsIt()) {
+  requireAgy();
+  uninstallAgy();
+  removeHome();
+  say('removed. Your event logs in ~/.claude/pipeline are untouched.');
 } else if (cmd === 'uninstall') {
   if (!found) die('Claude Code was not found, so nothing was removed: it has to take the plugin out of its own settings. Put claude on your PATH, or set CLAUDE_BIN=/path/to/claude, and run this again.');
+  // removing the program would leave agy running hooks that point at nothing
+  if (hasAgyPlugin()) requireAgy();
   for (const args of [['plugin', 'uninstall', 'pipeline@pipeline'], ['plugin', 'marketplace', 'remove', 'pipeline']]) {
     const done = run(args);
     const said = `${done.stderr ?? ''}${done.stdout ?? ''}${done.error?.message ?? ''}`.trim();
@@ -87,10 +105,7 @@ if (target === 'agy' && cmd === 'uninstall') {
     if (done.status !== 0 && !/\b(?:plugin|marketplace) (?:["'][^"'\n]+["'] )?(?:is )?not (?:found|installed)\b/i.test(said)) die(`not removed, claude ${args.join(' ')} failed:\n${said}`);
   }
   // the agy plugin runs this program's hook, so it goes too when agy is here to take it out
-  if (existsSync(join(home, 'agy-plugin'))) {
-    if (agyFound()) uninstallAgy();
-    else say('agy was not found, so the agy plugin is still installed in Antigravity. Run agy plugin uninstall tracemill to remove it.');
-  }
+  if (hasAgyPlugin()) uninstallAgy();
   removeHome();
   say('removed. Your event logs in ~/.claude/pipeline are untouched.');
 } else if (cmd === 'install' || cmd === 'update') {

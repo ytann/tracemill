@@ -126,6 +126,7 @@ test('uninstall agy removes the agy plugin and keeps the program and the logs', 
 
 test('plain update reinstalls an existing agy plugin', () => {
   claude('exit 0')
+  expect(runWith(noClaudeEnv, 'node', [join(REPO, 'bin', 'install.mjs'), 'install', 'agy']).status).toBe(0)
   const before = agyCalls().filter((l) => l.startsWith('plugin install ')).length
   const done = npx('update')
   expect(done.stderr).toBe('')
@@ -137,6 +138,52 @@ test('plain update reinstalls an existing agy plugin', () => {
 test('plain uninstall takes the agy plugin out too', () => {
   claude('exit 0')
   const done = npx('uninstall')
+  expect(done.status).toBe(0)
+  expect(agyCalls()).toContain('plugin uninstall tracemill')
+  expect(existsSync(plugin)).toBe(false)
+}, 60_000)
+
+const installer = (e: typeof env, ...args: string[]) => runWith(e, 'node', [join(REPO, 'bin', 'install.mjs'), ...args])
+const installs = (): number => agyCalls().filter((l) => l.startsWith('plugin install ')).length
+const agy = (body: string): void => {
+  writeFileSync(join(root, 'agy-bin', 'agy'), `#!/bin/sh\necho "$@" >> "${join(root, 'agy.log')}"\n${body}\n`)
+}
+
+test('an agy plugin the user removed does not come back with a plain update', () => {
+  claude('exit 0')
+  expect(installer(env, 'install').status).toBe(0)
+  expect(installer(noClaudeEnv, 'install', 'agy').status).toBe(0)
+  expect(installer(noClaudeEnv, 'uninstall', 'agy').status).toBe(0)
+  const before = installs()
+  expect(installer(env, 'update').status).toBe(0)
+  expect(installs()).toBe(before)
+  expect(existsSync(agyPlugin)).toBe(false)
+}, 60_000)
+
+test('an agy failure that only mentions something not found is not taken for removed', () => {
+  expect(installer(noClaudeEnv, 'install', 'agy').status).toBe(0)
+  agy('[ "$1" = "--version" ] && exit 0; echo "Error: config file not found" >&2; exit 1')
+  const done = installer(noClaudeEnv, 'uninstall', 'agy')
+  expect(done.status).toBe(1)
+  expect(existsSync(agyPlugin)).toBe(true)
+  agy('[ "$1" = "--version" ] && exit 0; echo \'plugin "tracemill" is not installed\' >&2; exit 1')
+  expect(installer(noClaudeEnv, 'uninstall', 'agy').status).toBe(0)
+  agy('exit 0')
+}, 60_000)
+
+test('plain uninstall keeps everything when agy has the plugin but cannot be found', () => {
+  expect(installer(noClaudeEnv, 'install', 'agy').status).toBe(0)
+  claude('exit 0')
+  const done = installer({ ...env, AGY_BIN: join(root, 'nowhere') }, 'uninstall')
+  expect(done.status).toBe(1)
+  expect(done.stderr).toContain('agy was not found')
+  expect(existsSync(join(agyPlugin, 'hooks.json'))).toBe(true)
+}, 60_000)
+
+test('with only agy, plain uninstall removes the plugin and the program', () => {
+  expect(installer(noClaudeEnv, 'install', 'agy').status).toBe(0)
+  const done = installer(noClaudeEnv, 'uninstall')
+  expect(done.stderr).toBe('')
   expect(done.status).toBe(0)
   expect(agyCalls()).toContain('plugin uninstall tracemill')
   expect(existsSync(plugin)).toBe(false)
