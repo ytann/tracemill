@@ -2,22 +2,25 @@ import { join } from 'node:path';
 
 const ASK = 'Read your past Claude Code sessions on this computer, so there is something to look at now? Nothing is sent anywhere.';
 const PAGE = 'page: ';
+const CLAUDE = { question: ASK, args: ['backfill', '--recent', '30', '--max', '10'], later: 'backfill --recent 30' };
 
-/** Offers to import the last 30 days of Claude Code sessions at install, then to open the page built from them. */
+/** Offers to import the last 30 days of past sessions at install, then to open the page built from them. */
 export class HistoryOffer {
-  constructor(run, say, confirm, platform = process.platform) {
+  /** options replace the Claude Code defaults: question, args (after the program), later (the command shown for later) */
+  constructor(run, say, confirm, platform = process.platform, options = {}) {
     this.run = run;
     this.say = say;
     this.confirm = confirm;
     this.platform = platform;
+    this.options = { ...CLAUDE, ...options };
   }
 
   async offer(home) {
-    if (!(await this.confirm(ASK))) return this.later(home);
+    if (!(await this.confirm(this.options.question))) return this.later(home);
     const main = join(home, 'cli', 'main.ts');
     let result;
     try {
-      result = this.run('bun', [main, 'backfill', '--recent', '30', '--max', '10'], { stdio: ['inherit', 'pipe', 'inherit'] });
+      result = this.run('bun', [main, ...this.options.args], { stdio: ['inherit', 'pipe', 'inherit'] });
     } catch (e) {
       return this.failed(home, e.message);
     }
@@ -31,7 +34,7 @@ export class HistoryOffer {
   }
 
   later(home) {
-    this.say(`To import past sessions later: bun ${join(home, 'cli', 'main.ts')} backfill --recent 30`);
+    this.say(`To import past sessions later: bun ${join(home, 'cli', 'main.ts')} ${this.options.later}`);
   }
 
   failed(home, reason) {

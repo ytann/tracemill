@@ -16,6 +16,7 @@ import { GuardsCommand } from './commands/guards-command'
 import { ImportCommand } from './commands/import-command'
 import { ImportAgyCommand } from './commands/import-agy-command'
 import { ImportRecentCommand } from './commands/import-recent-command'
+import { AgyHookCommand, type AgyHookDeps } from './commands/agy-hook-command'
 import { ConfigCommand } from './commands/config-command'
 import { FixCommand } from './commands/fix-command'
 import { HandCheckCommand } from './commands/handcheck-command'
@@ -94,6 +95,7 @@ const USAGE = [
   '  bun cli/main.ts doctor [--root <eventsRoot>] [--json]',
   '  bun cli/main.ts forget <case> [--yes] [--root <eventsRoot>]',
   '  bun cli/main.ts ingest [--wait] [--root <eventsRoot>]',
+  '  agy-hook   (run by the agy plugin)',
 ].join('\n')
 
 const HELP = [
@@ -208,6 +210,24 @@ function viewerEnv(args: string[]): CliEnv {
   }
 }
 
+/** the real hook: stdin is read to the end, and the record step runs as its own process so the session does not wait */
+function agyHookDeps(): AgyHookDeps {
+  return {
+    stdin: async () => {
+      let text = ''
+      for await (const chunk of process.stdin) text += chunk
+      return text
+    },
+    spawnDetached: (args) => {
+      try {
+        const child = spawn(process.execPath, [`${import.meta.dir}/main.ts`, ...args], { detached: true, stdio: 'ignore', env: process.env })
+        child.on('error', () => {})
+        child.unref()
+      } catch { /* the page is rebuilt at the next stop */ }
+    },
+  }
+}
+
 function fail(message: string): number {
   console.error(`${message}\n${USAGE}`)
   return 2
@@ -229,6 +249,7 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'compare') return CompareCommand.run(rest, viewerEnv(rest))
   if (command === 'import') return ImportCommand.run(rest, viewerEnv(rest))
   if (command === 'import-agy') return ImportAgyCommand.run(rest, viewerEnv(rest))
+  if (command === 'agy-hook') return AgyHookCommand.run(rest, viewerEnv(rest), agyHookDeps())
   if (command === 'export') return ExportCommand.run(rest, viewerEnv(rest))
   if (command === 'apply') return ApplyCommand.run(rest, viewerEnv(rest))
   if (command === 'undo') return UndoCommand.run(rest, viewerEnv(rest))

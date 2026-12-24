@@ -32,6 +32,38 @@ function machine(opts: { answer: boolean; result?: { status: number | null; stdo
   }
 }
 
+describe('HistoryOffer for agy', () => {
+  test('asks about agy sessions, runs the agy import with its view, and says the agy later command', async () => {
+    const asked: string[] = [];
+    const calls: { cmd: string; args: string[] }[] = [];
+    const said: string[] = [];
+    const offer = new HistoryOffer(
+      (cmd: string, args: string[]) => {
+        calls.push({ cmd, args });
+        return { status: 0, stdout: 'page: /home/me/.claude/pipeline/viewer/agy.html\n' };
+      },
+      (m: string) => said.push(m),
+      async (q: string) => {
+        asked.push(q);
+        return asked.length === 1;
+      },
+      'linux',
+      {
+        question: 'Read your past agy sessions on this computer, so there is something to look at now? Nothing is sent anywhere.',
+        args: ['import-agy', '--recent', '30', '--view'],
+        later: 'import-agy --recent 30 --view',
+      },
+    );
+    await offer.offer(HOME);
+    expect(asked[0]).toBe('Read your past agy sessions on this computer, so there is something to look at now? Nothing is sent anywhere.');
+    expect(calls[0]).toEqual({ cmd: 'bun', args: [MAIN, 'import-agy', '--recent', '30', '--view'] });
+    expect(said).toContain('page: /home/me/.claude/pipeline/viewer/agy.html');
+    const no = new HistoryOffer(() => ({ status: 0 }), (m: string) => said.push(m), async () => false, 'linux', { question: 'q', args: ['import-agy'], later: 'import-agy --recent 30 --view' });
+    await no.offer(HOME);
+    expect(said).toContain(`To import past sessions later: bun ${MAIN} import-agy --recent 30 --view`);
+  });
+});
+
 describe('HistoryOffer', () => {
   test('no, or no terminal to answer: nothing runs and the later command is shown', async () => {
     const m = machine({ answer: false })

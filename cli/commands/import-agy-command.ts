@@ -15,11 +15,12 @@ import { CliArgs } from './cli-args'
 import type { CliEnv } from './cli-env'
 import { MigrateCommand } from './migrate-command'
 import { ReportCommand } from './report-command'
+import { ViewCommand } from './view-command'
 
 const USAGE = [
   'usage:',
   '  import-agy <transcript.jsonl> --case <name> [--root <eventsRoot>] [--build]',
-  '  import-agy --recent <days> [--max <n>] [--agy-dir <path>] [--root <eventsRoot>] [--build]',
+  '  import-agy --recent <days> [--max <n>] [--agy-dir <path>] [--root <eventsRoot>] [--build] [--view]',
 ].join('\n')
 const CASE = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/
 const DAY = 86_400_000
@@ -42,10 +43,11 @@ interface FoundSession {
 export class ImportAgyCommand {
   static async run(args: string[], env: CliEnv): Promise<number> {
     const build = args.includes('--build')
-    const filtered = args.filter((arg) => arg !== '--build')
+    const view = args.includes('--view')
+    const filtered = args.filter((arg) => arg !== '--build' && arg !== '--view')
     const a = new CliArgs(filtered)
     if (a.flag('--recent') !== undefined || filtered.includes('--recent')) {
-      return ImportAgyCommand.runRecent(a, env, build)
+      return ImportAgyCommand.runRecent(a, env, build, view)
     }
     return ImportAgyCommand.runSingle(a, env, build)
   }
@@ -78,7 +80,7 @@ export class ImportAgyCommand {
     return 0
   }
 
-  private static async runRecent(a: CliArgs, env: CliEnv, build: boolean): Promise<number> {
+  private static async runRecent(a: CliArgs, env: CliEnv, build: boolean, view: boolean): Promise<number> {
     const recentRaw = a.flag('--recent')
     const days = Number(recentRaw)
     const max = Number(a.flag('--max') ?? DEFAULT_MAX)
@@ -129,11 +131,21 @@ export class ImportAgyCommand {
       }
     }
     if (topCase) {
+      if (view) await ImportAgyCommand.viewCases([...byCase.keys()], topCase, root, env)
       if (build) return ImportAgyCommand.buildReport(topCase, root, env)
       env.out(`next: bun cli/main.ts migrate --root ${root} && bun cli/main.ts report ${topCase} --root ${root}`)
       env.out('tip: add --build to run migrate and report automatically, or switch judge with: bun cli/main.ts config judge agy')
     }
     return 0
+  }
+
+  /** builds the page of every case, then prints the page of the top case (the one with the most events) */
+  private static async viewCases(cases: string[], top: string, root: string, env: CliEnv): Promise<void> {
+    // the pages are the output here; the view's own lines are not wanted
+    const quiet: CliEnv = { ...env, out: () => {} }
+    for (const name of cases) await ViewCommand.run([name, '--root', root], quiet)
+    // case names are checked to be file-safe, so the page is named by the case
+    env.out(`page: ${join(env.pipelineDir, 'viewer', `${top}.html`)}`)
   }
 
   private static async buildReport(caseName: string, root: string, env: CliEnv): Promise<number> {
@@ -196,7 +208,8 @@ export class ImportAgyCommand {
     return { imported, already, skipped: adapted.skipped, sessions, total, error: null }
   }
 
-  private static sessionIdFromPath(file: string): string {
+  /** the session id of a transcript.jsonl path: the folder above .system_generated */
+  static sessionIdFromPath(file: string): string {
     const marker = '/.system_generated/logs/'
     const normalized = file.replace(/\\/g, '/')
     const idx = normalized.indexOf(marker)
@@ -217,7 +230,7 @@ export class ImportAgyCommand {
       }>
       for (const row of rows) {
         if (typeof row.conversation_id !== 'string') continue
-        const caseName = ImportAgyCommand.caseFromWorkspaceUris(row.workspace_uris)
+        const caseName = ImportAgyCommand.caseName(row.workspace_uris)
         const ms = typeof row.last_modified_time === 'string' ? Date.parse(row.last_modified_time) : 0
         map.set(row.conversation_id, { caseName, lastModifiedMs: Number.isFinite(ms) ? ms : 0 })
       }
@@ -229,7 +242,8 @@ export class ImportAgyCommand {
     return map
   }
 
-  private static caseFromWorkspaceUris(raw: unknown): string {
+  /** the case name for a workspace: its folder name, from a plain path, a file URI or a JSON list; agy when there is none */
+  static caseName(raw: unknown): string {
     if (typeof raw !== 'string' || raw.trim() === '') return 'agy'
     let first = raw.trim()
     try {

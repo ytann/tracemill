@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from 'bun:test'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -84,6 +84,30 @@ describe('ImportAgyCommand', () => {
     expect(out[0]).toContain('agy: 1 agy sessions, 3 new events')
     expect(out[1]).toContain('next: bun cli/main.ts migrate --root')
     expect(out[1]).toContain('bun cli/main.ts report agy')
+  })
+
+  test('--view builds the page of the case with the most events and prints its path', async () => {
+    const dir = makeTemp()
+    const agyDir = join(dir, 'agy')
+    const transcriptDir = join(agyDir, 'brain', 'conv-view', '.system_generated', 'logs')
+    mkdirSync(transcriptDir, { recursive: true })
+    writeFileSync(join(transcriptDir, 'transcript.jsonl'), sampleTranscript)
+
+    const { env, out, err } = makeEnv(dir)
+    expect(await ImportAgyCommand.run(['--recent', '7', '--agy-dir', agyDir, '--view'], env)).toBe(0)
+    expect(err).toEqual([])
+    expect(out).toContain(`page: ${join(dir, 'viewer', 'agy.html')}`)
+    expect(existsSync(join(dir, 'viewer', 'agy.html'))).toBe(true)
+  })
+
+  test('caseName takes a plain path or a file URI, and falls back to agy', () => {
+    expect(ImportAgyCommand.caseName('/home/me/my-app')).toBe('my-app')
+    expect(ImportAgyCommand.caseName('/home/me/my-app/')).toBe('my-app')
+    expect(ImportAgyCommand.caseName('file:///home/me/my-app')).toBe('my-app')
+    expect(ImportAgyCommand.caseName('file:///home/me/my%20app')).toBe('my_app')
+    expect(ImportAgyCommand.caseName(JSON.stringify(['/home/me/shop', '/home/me/other']))).toBe('shop')
+    expect(ImportAgyCommand.caseName(undefined)).toBe('agy')
+    expect(ImportAgyCommand.caseName('')).toBe('agy')
   })
 
   test('rejects invalid usage cleanly', async () => {
