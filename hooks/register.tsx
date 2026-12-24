@@ -10,6 +10,7 @@ import { JudgeConsent } from './judge-consent'
 import { GuardFile } from './process/guard/guard-file'
 import { GuardRecorder } from './process/guard/guard-recorder'
 import { LiveGuards, type LiveDecision } from './process/guard/live-guards'
+import { SessionNotice } from './session-notice'
 import { REPLY_SCHEMA, StageSetup } from './stage-setup'
 import { StatusLineHook } from './status-line/status-line-hook'
 import { TracemillCommand } from './tracemill-command'
@@ -97,6 +98,23 @@ async function loadGuards($: EngineInterface): Promise<void> {
   if (!rules.active) return
   const session = ((await $.session.info()).transcriptPath.split('/').pop() ?? '').replace(/\.jsonl$/, '')
   guards = { rules, record: new GuardRecorder(new ModFileStore(hostOf($).fs), dir, name, session) }
+}
+
+/** The one line the last build left for this project (see NoticeBuilder), unless `warnings` is off. */
+async function showNotice($: EngineInterface): Promise<void> {
+  const name = nameOf(projectFolder())
+  const home = (await $.env.get('HOME')) ?? ''
+  if (name === '' || home === '') return
+  const dir = `${home}/.claude/pipeline`
+  let config = ConfigLoader.merge(null)
+  try { config = ConfigLoader.merge(JSON.parse(String(await $.fs.read(`${dir}/process-config.json`)))) } catch { /* defaults */ }
+  if (!config.warnings) return
+  const host = {
+    read: (path: string) => $.fs.read(path),
+    write: (path: string, data: string) => $.fs.write(path, data),
+    toast: (text: string) => $.ui.toast(text),
+  }
+  await new SessionNotice(host, dir, () => $.clock.now()).show(name)
 }
 
 /** In a lab run (`lab run` sets TRACEMILL_LAB), loads the rule file it names; `none` is a run without a rule. False in any other session. */
@@ -243,6 +261,8 @@ export const register: Register = on => {
     placed = (mine !== '' && (await open($, mine))) || (await open($, e.cwd))
     // once per session: looking at another project's manifest must not change the rules, or forget what was read
     await quietly(() => loadGuards($))
+    // read before the build below writes the next one, so starting is not slowed
+    if (e.isInteractive) await quietly(() => showNotice($))
     // after the project is chosen, so the build names the same folder as the log
     void quietly(() => autoBuild($, true))
     void quietly(() => refreshRankCache($))
