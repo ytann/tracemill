@@ -7,7 +7,6 @@ import { join } from 'node:path'
 
 import { CliArgs } from '../commands/cli-args'
 import type { CliEnv } from '../commands/cli-env'
-import { ReportBuilder } from '../report/report-builder'
 import type { ReportBuildInput } from '../report/report-data'
 import { ReportMarkdown } from '../report/report-markdown'
 import { ReportFile } from '../viewer/report-file'
@@ -56,8 +55,7 @@ export class DemoCommand {
         taskMarks: new DemoMarks(dbPath, demo.caseName),
       }
 
-      await ReportExporter.writeHtml(env, path, input, (html) => html.replaceAll(tmpDir, '/demo'))
-      const data = await ReportBuilder.collect(input)
+      const data = await ReportExporter.writeHtml(env, path, input, (html) => html.replaceAll(tmpDir, '/demo'))
       const mdPath = ReportFile.path(path)
       const md = ReportMarkdown.build(data).replaceAll(tmpDir, '/demo')
       await env.files.write(mdPath, md)

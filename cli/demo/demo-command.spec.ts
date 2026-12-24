@@ -1,5 +1,6 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 
+import { ReportBuilder } from '../report/report-builder'
 import { DemoCommand } from './demo-command'
 import { DemoJudge } from './demo-judge'
 import type { CliEnv } from '../commands/cli-env'
@@ -18,6 +19,16 @@ describe('demo command', () => {
     expect(await DemoCommand.run([], env(files, out))).toBe(0)
     expect(files['/p/viewer/demo-shop.html']).toContain('demo-shop')
     expect(out[0]).toBe('wrote /p/viewer/demo-shop.html')
+  })
+
+  test('works out the report data once for the page and the report beside it', async () => {
+    const collect = spyOn(ReportBuilder, 'collect')
+    try {
+      await DemoCommand.run(['--out', '/x/d.html'], env({}, []))
+      expect(collect).toHaveBeenCalledTimes(1)
+    } finally {
+      collect.mockRestore()
+    }
   })
 
   test('writes the report beside the page', async () => {
