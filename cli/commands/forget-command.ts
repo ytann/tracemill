@@ -150,6 +150,10 @@ export class ForgetCommand {
       await rm(reportPath, { recursive: true, force: true }).catch(() => undefined)
     }
 
+    // the pending session-start line, and what agy's rules noted: the notes hold file paths
+    await rm(join(env.pipelineDir, 'notices', `${folderName}.json`), { force: true }).catch(() => undefined)
+    await rm(join(env.pipelineDir, 'agy-guard', folderName), { recursive: true, force: true }).catch(() => undefined)
+
     env.out('deleted')
     return 0
   }

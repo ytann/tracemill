@@ -11,7 +11,7 @@ type Answer = Record<string, unknown>
 type Payload = Record<string, unknown>
 type Pending = Extract<AgyNote, { t: 'pending' }>
 
-export interface AgyLiveDeps { home: string; pipelineDir: string; files: FileStore; now: () => number }
+export interface AgyLiveDeps { home: string; pipelineDir: string; files: FileStore; now: () => number; /** in a lab run the user's own rules stay out; the log guard stays */ lab?: boolean }
 
 /** one conversation's rules and notes, for one hook */
 interface Turn { rules: LiveGuards; log: AgyGuardLog; record: GuardRecorder; past: AgyNote[] }
@@ -100,6 +100,7 @@ export class AgyLiveGuard {
 
   /** null when no rule is switched on for the project: then nothing is read or written */
   private async open(payload: Payload): Promise<Turn | null> {
+    if (this.deps.lab === true) return null
     const { conversationId, workspacePaths, cwd } = payload
     if (typeof conversationId !== 'string' || conversationId === '') return null
     const name = AgyCase.name((Array.isArray(workspacePaths) ? workspacePaths[0] : undefined) ?? cwd)

@@ -48,7 +48,7 @@ The first 15 keys can be updated with `tracemill config <key> <value>` or `/trac
 | `stages.commands` | none | Command or skill name to the stage it starts, used when stages are inferred. |
 | `rules.off` | none | Built-in rules to switch off: `test-before-commit`, `read-before-edit`, `stop-after-two-failures`. |
 | `rules.custom` | none | Your own rules, such as `{ "name": "Look before commit", "before": "Commit", "needs": "Read code" }`. |
-| `warnings` | `true` | A notice on screen when a step of the current task keeps failing. |
+| `warnings` | `true` | A notice on screen when a step of the current task keeps failing, and the one line at session start (Claude Code). |
 | `mapping` | built in | Rules that turn tool calls into named steps such as "Run tests". |
 | `signals` | metadata on, text off | Booleans: `permissions`, `hooks`, `mcp`, `cache`, `timing`, `git`, `tests` (on), `content`, `thinking` (off). |
 | `rotation` | 50 MB, keep 5 | Log rotation (`maxBytes`, `keep`). |

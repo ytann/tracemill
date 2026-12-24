@@ -57,7 +57,7 @@ Recording and viewing call no model. The judge is off unless you turn it on. Thi
 npx tracemill@beta config judge agy --confirm-send-data
 ```
 
-Guards you switch on with `guards` act in `agy` sessions too. The status line and on-screen warnings are Claude Code only for now.
+Guards you switch on with `guards` act in `agy` sessions too. A rule that asks has no effect when `agy` is set to always proceed; rules that block still do. The status line and on-screen warnings are Claude Code only for now.
 
 ### Import from a clone
 

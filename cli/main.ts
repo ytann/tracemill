@@ -68,7 +68,7 @@ const USAGE = [
   '  bun cli/main.ts export <case> --format csv|xes [--with-text] [--out <file>]',
   '  bun cli/main.ts compare <caseA> <caseB> [--root <eventsRoot>]',
   '  bun cli/main.ts compare <case> --by harness|model|branch|run [--sides a,b] [--only dim=value] [--format md|csv|json] [--root <eventsRoot>]',
-  '  bun cli/main.ts apply <proposal id> --text "<text>" [--case <case>] [--root <eventsRoot>]',
+  '  bun cli/main.ts apply <proposal id> --text "<text>" [--case <case>] [--agent claude|agy] [--root <eventsRoot>]',
   '  bun cli/main.ts undo [<id>] [--case <case>]',
   '  bun cli/main.ts migrate [--root <eventsRoot>]',
   '  bun cli/main.ts restore [--logs <backupDir>] [--force] [--root <eventsRoot>]',

@@ -191,3 +191,20 @@ describe('AgyHookCommand: the record step', () => {
     expect(readFileSync(join(dir, 'agy-hook.log'), 'utf8')).toContain('cannot read')
   })
 })
+
+test('agy-hook: a turn of a lab run is not recorded into the user\'s logs', async () => {
+  const dir = makeTemp()
+  writeFileSync(join(dir, 'transcript.jsonl'), sampleTranscript)
+  const { env, out } = makeEnv(join(dir, 'pipeline'))
+  const { deps, spawned } = makeDeps(JSON.stringify({ transcriptPath: join(dir, 'transcript_full.jsonl'), workspacePaths: ['/work/app'] }))
+  for (const lab of ['none', '/x/rules-a.json']) {
+    process.env.TRACEMILL_LAB = lab
+    try {
+      expect(await AgyHookCommand.run([], env, deps)).toBe(0)
+    } finally {
+      delete process.env.TRACEMILL_LAB
+    }
+  }
+  expect(spawned).toEqual([])
+  expect(out).toEqual(['{}', '{}'])
+})

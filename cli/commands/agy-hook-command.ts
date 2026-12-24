@@ -1,6 +1,7 @@
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, rmSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
+import { AgyLabEnv } from '../agy/agy-lab-env'
 import { AgyLiveGuard } from '../agy/agy-live-guard'
 import { CliArgs } from './cli-args'
 import type { CliEnv } from './cli-env'
@@ -32,6 +33,10 @@ export class AgyHookCommand {
   }
 
   private static async hook(env: CliEnv, deps: AgyHookDeps): Promise<number> {
+    if (AgyLabEnv.inside()) {
+      env.out('{}')
+      return 0
+    }
     try {
       const payload = parse(await deps.stdin())
       // a call that was asked about and declined in the turn's last step is counted here

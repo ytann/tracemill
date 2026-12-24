@@ -240,6 +240,8 @@ Three rules are built in: test before commit, read a file before editing it, and
 
 While you work, a notice appears when a step fails twice running or keeps going round. Only you see it: nothing is sent to the model, so it costs 0 tokens. Set `"warnings": false` to turn it off.
 
+At the start of a session you may also see one line, when a repeated mistake came back 3 or more times, a guarded mistake stayed away for 10 finished tasks, or your score stopped being an early estimate. Nothing new means no line. `agy` cannot show it.
+
 **How the rules work ›** also lists planned live checks (guards). The ones that work today are in [Guards](#guards-rules-tried-on-past-sessions), from the terminal.
 
 ### Files

@@ -4,6 +4,11 @@ All notable changes to Tracemill are documented here. Format follows [Keep a Cha
 
 ## Unreleased
 
+- Antigravity (`agy`): guards switched on with `guards <project> --watch|--on <id>` now run in `agy` too, and `agy` cannot change Tracemill's event log. A rule that asks has no effect when `agy` is set to always proceed. If you installed for `agy` earlier, run `install agy` again.
+- Claude Code: at most one line at session start when something is worth a look: a repeated mistake that came back 3 or more times, a guarded mistake absent for 10 finished tasks, or your score leaving its early estimate. `"warnings": false` turns it off.
+- Fixed for `agy`: command names, MCP tool names, and the test and loop figures were wrong. To correct a project imported earlier, `forget` it and import again.
+- `forget` also removes a project's pending session-start line and `agy` guard notes.
+
 - **Tracemill now installs into Antigravity (`agy`):** `npx tracemill@beta install agy`. It needs `agy`, Node 18+ and bun, not Claude Code. Every `agy` session is then recorded, and the page is rebuilt after each turn at `~/.claude/pipeline/viewer/<project folder name>.html`. `update agy` and `uninstall agy` update or remove the plugin; logs stay.
 - The judge stays off unless you turn it on. The status line and on-screen warnings are Claude Code only for now.
 - **Guards act in `agy`:** rules switched on with `guards` apply to your `agy` sessions too.
