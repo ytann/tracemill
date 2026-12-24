@@ -1,10 +1,11 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, spyOn, test } from 'bun:test'
 
 import { DEFAULT_CONFIG } from '../../hooks/process/config'
 import type { ProcessEvent } from '../../hooks/process/event'
 import { EventStore } from '../../hooks/process/event-store'
 import { MemoryFileStore } from '../../hooks/process/fixtures/memory-file-store'
 import { OldTabScan } from '../evidence/old-tab-scan'
+import { ReportBuilder } from '../report/report-builder'
 import type { CliEnv } from './cli-env'
 import { ViewCommand } from './view-command'
 
@@ -61,6 +62,18 @@ describe('ViewCommand v0.9 switchover and --legacy', () => {
     expect(out[1]).toBe('1 events')
     const md = await files.read('/pipe/viewer/demo.md')
     expect(md).toStartWith('# Process report: demo')
+  })
+
+  test('works out the report data once for the page and the report beside it', async () => {
+    const h = await harness([sampleEvent])
+    const collect = spyOn(ReportBuilder, 'collect')
+    try {
+      expect(await ViewCommand.run(['demo'], h.env)).toBe(0)
+      expect(collect).toHaveBeenCalledTimes(1)
+      expect(await h.files.read('/pipe/viewer/demo.md')).toContain('demo')
+    } finally {
+      collect.mockRestore()
+    }
   })
 
   test('--legacy still builds the 0.8 ViewerBuilder HTML', async () => {
