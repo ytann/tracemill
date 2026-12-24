@@ -9,8 +9,8 @@
 
 <p align="center">
 <a href="https://ytann.github.io/tracemill/demo/"><picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/overview-dark.gif">
-<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/overview-light.gif"
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/overview-dark.gif">
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/overview-light.gif"
 alt="The Tracemill overview of a made-up project: a score of 90, the things to fix first, and the steps the agent takes with a red loop between running tests and fixing" width="100%">
 </picture></a>
 </p>
@@ -32,8 +32,8 @@ Every prompt, edit and test run becomes a map of how your agent works. Red shows
 
 <p align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/flow-dark.png">
-<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/flow-light.png" alt="A map of the steps from start to end. The test loop is marked in red: the agent runs the tests, they fail, it fixes and runs them again" width="620">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/flow-dark.png">
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/flow-light.png" alt="A map of the steps from start to end. The test loop is marked in red: the agent runs the tests, they fail, it fixes and runs them again" width="620">
 </picture>
 </p>
 
@@ -43,8 +43,8 @@ Each repeated mistake gets one story: when it was seen, why it happens, the fix,
 
 <p align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/mistakes-dark.gif">
-<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/mistakes-light.gif" alt="Two repeated mistakes, one after the other: the story of each from seen to kept, a line for CLAUDE.md to copy, and the time it cost" width="100%">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/mistakes-dark.gif">
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/mistakes-light.gif" alt="Two repeated mistakes, one after the other: the story of each from seen to kept, a line for CLAUDE.md to copy, and the time it cost" width="100%">
 </picture>
 </p>
 
@@ -56,8 +56,8 @@ See what the agent was doing, where a step kept failing, and which tasks were fi
 
 <p align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/cost-dark.gif">
-<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/cost-light.gif" alt="Output tokens flowing from what the agent was doing to finished and unfinished tasks. Then only the tasks where a step kept failing are followed" width="100%">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/cost-dark.gif">
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/cost-light.gif" alt="Output tokens flowing from what the agent was doing to finished and unfinished tasks. Then only the tasks where a step kept failing are followed" width="100%">
 </picture>
 </p>
 
@@ -66,7 +66,7 @@ See what the agent was doing, where a step kept failing, and which tasks were fi
 Changed a rule, a model or a branch? **Before and after** puts the two side by side with a dot for every task, and says so when there are too few tasks to tell.
 
 <p align="center">
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/before-after-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/before-after-light.png" alt="Two groups of tasks compared side by side: the change on every row, and a dot for each task" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/before-after-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/before-after-light.png" alt="Two groups of tasks compared side by side: the change on every row, and a dot for each task" width="100%"></picture>
 </p>
 
 <sub>All pictures are recorded from the real report, filled with a made-up project. They follow your light or dark theme, and so does the report.</sub>
@@ -169,8 +169,8 @@ The same model can do better or worse depending on the harness around it (the ru
 
 <p align="center">
 <picture>
-<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/growth-dark.gif">
-<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/readme/growth-light.gif" alt="Sample data: a line rises from 18% to 61% of tasks finished over nine rounds, with each added fix pinned to it, and two fixes that were removed again" width="100%">
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/growth-dark.gif">
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/growth-light.gif" alt="Sample data: a line rises from 18% to 61% of tasks finished over nine rounds, with each added fix pinned to it, and two fixes that were removed again" width="100%">
 </picture>
 </p>
 
@@ -199,28 +199,28 @@ That is two builds against one: a reason to test it properly, not a result. Reus
 
 <table>
 <tr>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/overview-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/overview-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/overview-light.png" alt="Overview" width="100%"></picture></a><br><b>Overview</b><br>The score, what to fix first, the steps and every call.</td>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/score-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/score-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/score-light.png" alt="Score" width="100%"></picture></a><br><b>Score</b><br>What stands between you and 100.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/overview-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/overview-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/overview-light.png" alt="Overview" width="100%"></picture></a><br><b>Overview</b><br>The score, what to fix first, the steps and every call.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/score-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/score-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/score-light.png" alt="Score" width="100%"></picture></a><br><b>Score</b><br>What stands between you and 100.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/flow-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/flow-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/flow-light.png" alt="Flow" width="100%"></picture></a><br><b>Flow</b><br>Your steps from start to end, and where it goes back.</td>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/cost-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/cost-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/cost-light.png" alt="Cost" width="100%"></picture></a><br><b>Cost</b><br>Where tokens and time went, and what came of them.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/flow-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/flow-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/flow-light.png" alt="Flow" width="100%"></picture></a><br><b>Flow</b><br>Your steps from start to end, and where it goes back.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/cost-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/cost-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/cost-light.png" alt="Cost" width="100%"></picture></a><br><b>Cost</b><br>Where tokens and time went, and what came of them.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/mistakes-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/mistakes-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/mistakes-light.png" alt="Mistakes" width="100%"></picture></a><br><b>Mistakes</b><br>One story per repeated mistake, with a fix to copy.</td>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/evidence-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/evidence-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/evidence-light.png" alt="Evidence" width="100%"></picture></a><br><b>Evidence</b><br>Every finding, with the steps behind it.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/mistakes-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/mistakes-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/mistakes-light.png" alt="Mistakes" width="100%"></picture></a><br><b>Mistakes</b><br>One story per repeated mistake, with a fix to copy.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/evidence-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/evidence-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/evidence-light.png" alt="Evidence" width="100%"></picture></a><br><b>Evidence</b><br>Every finding, with the steps behind it.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/files-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/files-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/files-light.png" alt="Files" width="100%"></picture></a><br><b>Files</b><br>The files that cause the most trouble per touch.</td>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/before-after-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/before-after-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/before-after-light.png" alt="Before and after" width="100%"></picture></a><br><b>Before and after</b><br>Two groups of tasks, and whether the difference is real.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/files-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/files-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/files-light.png" alt="Files" width="100%"></picture></a><br><b>Files</b><br>The files that cause the most trouble per touch.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/before-after-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/before-after-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/before-after-light.png" alt="Before and after" width="100%"></picture></a><br><b>Before and after</b><br>Two groups of tasks, and whether the difference is real.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/setups-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/setups-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/setups-light.png" alt="Setups" width="100%"></picture></a><br><b>Setups</b><br>Which model or branch takes fewer detours, on which kind of work.</td>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/judge-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/judge-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/judge-light.png" alt="Judge" width="100%"></picture></a><br><b>Judge</b><br>Who decided whether each task was done. Shown with sample answers.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/setups-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/setups-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/setups-light.png" alt="Setups" width="100%"></picture></a><br><b>Setups</b><br>Which model or branch takes fewer detours, on which kind of work.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/judge-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/judge-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/judge-light.png" alt="Judge" width="100%"></picture></a><br><b>Judge</b><br>Who decided whether each task was done. Shown with sample answers.</td>
 </tr>
 <tr>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/agent-access-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/agent-access-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/agent-access-light.png" alt="Agent access" width="100%"></picture></a><br><b>Agent access</b><br>A local database your agent can query, read-only.</td>
-<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/tasks-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/tasks-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.3/docs/screens/tasks-light.png" alt="Tasks" width="100%"></picture></a><br><b>Tasks</b><br>Every task by session, with all its steps.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/agent-access-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/agent-access-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/agent-access-light.png" alt="Agent access" width="100%"></picture></a><br><b>Agent access</b><br>A local database your agent can query, read-only.</td>
+<td width="50%"><a href="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/tasks-light.png"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/tasks-dark.png"><img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/screens/tasks-light.png" alt="Tasks" width="100%"></picture></a><br><b>Tasks</b><br>Every task by session, with all its steps.</td>
 </tr>
 </table>
 

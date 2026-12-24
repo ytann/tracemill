@@ -2,7 +2,7 @@
 
 All notable changes to Tracemill are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## Unreleased
+## 1.0.0-beta.4
 
 - Antigravity (`agy`): guards switched on with `guards <project> --watch|--on <id>` now run in `agy` too, and commands that would change Tracemill's event log are refused, as in Claude Code. A rule that asks has no effect when `agy` is set to always proceed. If you installed for `agy` earlier, run `install agy` again.
 - Claude Code: at most one line at session start when something is worth a look: a repeated mistake that came back 3 or more times, a guarded mistake absent for 10 finished tasks, or your score leaving its early estimate. `"warnings": false` turns it off.
