@@ -152,9 +152,12 @@ async function buildViewer($: EngineInterface, name: string): Promise<{ path: st
   return { path: /^wrote (.+)$/m.exec(built.stdout)?.[1] ?? '', count: /^(\d+) events$/m.exec(built.stdout)?.[1] ?? '0', missing: false, error: '' }
 }
 
-async function openFile($: EngineInterface, path: string): Promise<void> {
+/** false when the opener could not run or reported a failure, as on a computer without a desktop */
+async function openFile($: EngineInterface, path: string): Promise<boolean> {
   const platform = (await $.session.machine()).system
-  await quietly(() => $.process.run([platform === 'Darwin' ? 'open' : 'xdg-open', path]))
+  let opened = false
+  await quietly(async () => { opened = (await $.process.run([platform === 'Darwin' ? 'open' : 'xdg-open', path])).exitCode === 0 })
+  return opened
 }
 
 async function welcome($: EngineInterface): Promise<void> {
@@ -282,8 +285,8 @@ export const register: Register = on => {
     if (!built.path) return shown(built.missing ? 'The viewer needs bun. Install it from https://bun.sh, then run /process-view again.' : `Viewer failed: ${built.error}`)
     const path = built.path
     const count = built.count
-    await openFile($, path)
-    return shown(`Viewer for ${name}: ${path} (${count} events). Opened in your browser.`)
+    const opened = await openFile($, path)
+    return shown(`Viewer for ${name}: ${path} (${count} events). ${opened ? 'Opened in your browser.' : 'Could not open a browser. Open the file yourself.'}`)
   })
 
   on('command.run', { command: 'tracemill' }, async ($, e) =>

@@ -16,6 +16,7 @@ All notable changes to Tracemill are documented here. Format follows [Keep a Cha
 - **`lab` and `prove` work with `agy`:** the guard under test acts inside the run, and tokens and failed tool calls are read from `--output-format stream-json`.
 - `import-agy --recent` says how many older sessions `--max` left out, and `--build` builds a report for every project.
 - Text that named Claude where it could be your `agy` data now says "the agent".
+- `/process-view` no longer says it opened your browser when it could not, for example over SSH. It gives you the path to open yourself.
 
 ## 1.0.0-beta.3
 

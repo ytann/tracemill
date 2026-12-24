@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'claude-code/testing'
 
-function world(on: any, runs: string[][], bunFails = false) {
+function world(on: any, runs: string[][], bunFails = false, openFails = false) {
   mock.clock(on)
   on('env.get', () => ({ value: '/home/u' }))
   on('store.get', () => ({ value: undefined }))
@@ -16,6 +16,7 @@ function world(on: any, runs: string[][], bunFails = false) {
   on('process.run', (_: unknown, e: { argv: string[] }) => {
     runs.push(e.argv)
     if (bunFails && e.argv[0] === 'bun') return { value: { exitCode: 127, stdout: '', stderr: 'bun: not found' } }
+    if (openFails && e.argv[0] !== 'bun') return { value: { exitCode: 3, stdout: '', stderr: 'no method available' } }
     return { value: { exitCode: 0, stdout: e.argv[0] === 'bun' ? 'wrote /home/u/.claude/pipeline/viewer/app.html\n1812 events\n' : '', stderr: '' } }
   })
 }
@@ -52,4 +53,14 @@ test('/process-view says what is missing when bun is not installed', async ($, o
   expect(out.text).toContain('bun')
   expect(out.text).toContain('https://bun.sh')
   expect(runs.some((a) => ['xdg-open', 'open'].includes(a[0]))).toBe(false)
+})
+
+test('/process-view does not say it opened the page when the opener fails', async ($, on) => {
+  const runs: string[][] = []
+  world(on, runs, false, true)
+  await $.session.start(start)
+  const out = await $.command.run({ command: 'process-view', args: '', origin: { kind: 'user' } } as any)
+  expect(out.text).not.toContain('Opened in your browser')
+  expect(out.text).toContain('Could not open a browser. Open the file yourself.')
+  expect(out.text).toContain('/home/u/.claude/pipeline/viewer/app.html')
 })
