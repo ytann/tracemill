@@ -1,1 +1,1 @@
-{ "name": "pipeline", "version": "1.0.0-beta.2", "description": "Local telemetry for coding harnesses. Records Claude Code sessions and draws them as a process graph.", "types": "./types/index.d.ts" }
+{ "name": "pipeline", "version": "1.0.0-beta.3", "description": "Local telemetry for coding harnesses. Records Claude Code sessions and draws them as a process graph.", "types": "./types/index.d.ts" }
