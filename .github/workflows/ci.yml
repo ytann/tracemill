@@ -8,6 +8,21 @@ permissions:
   contents: read
 
 jobs:
+  # main takes pull requests from this repository's dev branch only
+  from-dev:
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          HEAD_BRANCH: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [ "$HEAD_BRANCH" != "dev" ] || [ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Open this pull request against dev. Only dev is merged into main."
+            exit 1
+          fi
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
