@@ -4,7 +4,6 @@ import { join } from 'node:path'
 
 import { AppliedFile } from '../applied-file'
 import { GuardStatus } from '../guards/guard-status'
-import { ReportBuilder } from '../report/report-builder'
 import { ReportDatabase } from '../report/report-database'
 import type { ReportBuildInput } from '../report/report-data'
 import { ReportExporter } from '../report/report-exporter'
@@ -90,13 +89,12 @@ export class ViewCommand {
       judgeRun: env.judgeRun,
       guards: await GuardStatus.of(env.files, env.pipelineDir, name, env.now),
     }
-    await ReportExporter.writeHtml(env, path, input)
+    const data = await ReportExporter.writeHtml(env, path, input)
     env.out(`wrote ${path}`)
     env.out(`${events.length} events`)
     if (events.length === 0) {
       env.out(`no events found for ${name}`)
     } else {
-      const data = await ReportBuilder.collect(input)
       const mdPath = ReportFile.path(path)
       await ReportExporter.writeMarkdown(env, mdPath, data)
       env.out(`report ${mdPath}`)

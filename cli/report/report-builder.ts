@@ -120,8 +120,8 @@ export class ReportBuilder {
     return (await this.render(input)).html
   }
 
-  /** the report page and the facts it shows; the same input gives byte-identical output */
-  async render(input: ReportBuildInput): Promise<{ html: string; facts: FactSet }> {
+  /** the report page, the facts it shows and the data both came from; the same input gives byte-identical output */
+  async render(input: ReportBuildInput): Promise<{ html: string; facts: FactSet; data: ReportData }> {
     const data = await ReportBuilder.collect(input)
     const packed: Omit<ReportData, 'events' | 'other'> & { events: Packed; other?: { caseName: string; events: Packed } } = {
       ...data,
@@ -148,7 +148,7 @@ export class ReportBuilder {
       '</html>',
       '',
     ].join('\n')
-    return { html, facts: data.facts! }
+    return { html, facts: data.facts!, data }
   }
 
   static policy(script: string): string {

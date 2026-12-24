@@ -6,11 +6,12 @@ import { ReportMarkdown } from './report-markdown'
 
 /** Writes the single-file static HTML report, its facts.json and its Markdown companion using the env's file store. */
 export class ReportExporter {
-  /** the page and, beside it, the facts it shows; `rewrite` adjusts the page text (the demo hides its temp folder) */
-  static async writeHtml(env: CliEnv, path: string, input: ReportBuildInput, rewrite: (html: string) => string = (h) => h): Promise<void> {
-    const { html, facts } = await new ReportBuilder().render(input)
+  /** the page and, beside it, the facts it shows; `rewrite` adjusts the page text (the demo hides its temp folder). Gives back the data the page came from. */
+  static async writeHtml(env: CliEnv, path: string, input: ReportBuildInput, rewrite: (html: string) => string = (h) => h): Promise<ReportData> {
+    const { html, facts, data } = await new ReportBuilder().render(input)
     await env.files.write(path, rewrite(html))
     if (facts) await env.files.write(FactsFile.path(path), FactsFile.text(facts))
+    return data
   }
 
   static async writeMarkdown(env: CliEnv, path: string, data: ReportData): Promise<void> {
