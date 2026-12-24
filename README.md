@@ -18,8 +18,11 @@ alt="The Tracemill overview of a made-up project: a score of 90, the things to f
 <p align="center"><a href="https://ytann.github.io/tracemill/demo/"><b>Open the live demo →</b></a></p>
 
 ```
-npx tracemill@beta
+npx tracemill@beta               # Claude Code
+npx tracemill@beta install agy   # Antigravity (agy)
 ```
+
+<p align="center"><a href="#get-going">Getting started</a> · <a href="#where-things-are">Where things are</a> · <a href="#claude-code-and-agy">Claude Code and agy</a></p>
 
 Tracemill records your Claude Code or Antigravity (`agy`) sessions and turns them into one page you can open offline. Say yes when it offers to read your past sessions, and you have a report right away. Your logs stay on your machine.
 
@@ -77,18 +80,86 @@ Changed a rule, a model or a branch? **Before and after** puts the two side by s
 
 ## Get going
 
-You need Claude Code (or `agy`, see the table) and Node 18 or newer. The page also needs [bun](https://bun.sh), and the installer asks before adding it.
+You need Claude Code or Antigravity (`agy`), and Node 18 or newer. The page also needs [bun](https://bun.sh), and the installer asks before adding it.
 
-| | |
+Want to look first? [Open the live demo](https://ytann.github.io/tracemill/demo/), or run `npx tracemill@beta demo --out demo.html` (needs bun, installs nothing).
+
+```mermaid
+flowchart LR
+  A["Install once"] --> B{"Which agent?"}
+  B -- "Claude Code" --> C["npx tracemill@beta"]
+  B -- "Antigravity (agy)" --> D["npx tracemill@beta install agy"]
+  C --> E["Say yes to reading past sessions<br/>(optional)"]
+  D --> E
+  E --> F["First report"]
+  F --> G["Work as usual.<br/>Sessions record themselves"]
+```
+
+### One run, from your side
+
+```mermaid
+flowchart TD
+  A["You start a session in your project"] --> B["You work with the agent as usual"]
+  B --> C["Tracemill records each step on your machine"]
+  C --> D["The page is rebuilt by itself"]
+  D --> E["You open the page"]
+  E --> F{"Something keeps going wrong?"}
+  F -- "no" --> A
+  F -- "yes" --> G["Copy the fix, or switch on a guard"]
+  G --> H["Keep working, then check<br/>Before and after"]
+  H --> A
+```
+
+| Step | Claude Code | `agy` |
+|---|---|---|
+| Start | Start a session. The first one says recording is on | Start a session |
+| Work | Nothing to do | Nothing to do |
+| Page is rebuilt | When a session starts and ends | After each turn |
+| Open the page | `/process-view` | Open the file (below) and refresh |
+| Worth a look | At most one line when a session starts | Not shown. Look at the page |
+| Act on a finding | Copy the fix on the page, or `npx tracemill@beta guards <project>` | Same |
+| Take it back | `npx tracemill@beta undo` | Same |
+
+`<project>` is the name of the folder you work in.
+
+### Where things are
+
+| What | Where |
 |---|---|
-| Look first, on made-up data | [Open the live demo](https://ytann.github.io/tracemill/demo/), or `npx tracemill@beta demo --out demo.html` (needs bun, installs nothing) |
-| Install or update | `npx tracemill@beta` or `npx tracemill@beta update` |
-| Open your report | `/process-view` in Claude Code |
-| Use it with Antigravity (`agy`) | `npx tracemill@beta install agy` ([steps](docs/install.md#antigravity-agy)) |
-| Change a setting | `/tracemill <setting> <value>` |
-| Remove it | `npx tracemill@beta uninstall` (your logs stay until you delete them) |
+| Your report | `~/.claude/pipeline/viewer/<project>.html` |
+| The same report as text | `~/.claude/pipeline/viewer/<project>.md` |
+| Your logs | `~/.claude/pipeline/events/` |
+| Settings | `~/.claude/pipeline/process-config.json` |
+| The program | `~/.claude/pipeline-plugin/` |
 
-Tested on Linux, less on macOS. Windows is untested. With `agy` you do not need Claude Code; the status line and on-screen warnings are Claude Code only for now. For VS Code, Antigravity and the stable version, see [Install](docs/install.md).
+The folders are under `~/.claude` even if you only use `agy`.
+
+### Claude Code and `agy`
+
+| | Claude Code | `agy` |
+|---|---|---|
+| Recording and the report page | Yes | Yes |
+| Read past sessions | `backfill` | `import-agy` |
+| Findings, `compare`, `export`, `lab`, `prove` | Yes | Yes |
+| Guards: block, hint | Yes | Yes |
+| Guards: ask you first | Yes | Yes, but not when `agy` is set to always proceed |
+| `apply` a rule, `undo` it | Yes | Yes (rules go in `~/.gemini/config/rules/tracemill.md`) |
+| Judge (off until you say yes) | Yes | Yes |
+| `/process-view`, `/tracemill` | Yes | No |
+| Status line, on-screen warnings, session-start line | Yes | No |
+| `recover commits` | Yes | No |
+
+Tested on Linux, less on macOS. Windows is untested. More in [Compatibility](docs/compatibility.md).
+
+### Update, change, remove
+
+| To | Claude Code | `agy` |
+|---|---|---|
+| Update | `npx tracemill@beta update` | `npx tracemill@beta update agy` |
+| Change a setting | `/tracemill <setting> <value>` | `npx tracemill@beta config <setting> <value>` |
+| Remove it (your logs stay) | `npx tracemill@beta uninstall` | `npx tracemill@beta uninstall agy` |
+
+For VS Code and the stable version, see [Install](docs/install.md).
 
 **Read on:** [Guide](docs/guide.md) · [Configuration](docs/configuration.md) · [Privacy](docs/privacy.md) · [Import other logs](docs/import-format.md) · [Troubleshooting](docs/troubleshooting.md)
 
