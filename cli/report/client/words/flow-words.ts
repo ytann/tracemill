@@ -38,7 +38,7 @@ export const FLOW_WORDS = {
   aboutFullBody: "It shows every state the agent's work can be in, including handoffs to helper agents. Open it to study how the work is organised.",
   openFullLink: 'Open the full state graph ›',
   noLoopsHeadline: 'Work moved straight through with no repeated failure loops.',
-  noLoopsSubtitle: 'Each step moved forward in order without sending Claude back to repeat work.',
+  noLoopsSubtitle: 'Each step moved forward in order without sending the agent back to repeat work.',
   emptyHeadline: 'No work recorded yet.',
   emptySubtitle: 'Record a session to see how work moves from start to finish.',
   stepNotFound: 'Step not found in the selected sessions.',
@@ -115,7 +115,7 @@ export class FlowText {
   /** "most" only when it is over half of the measured time */
   static loopHeadline(sharePct: number | null): string {
     if (sharePct === null) return 'Work loops back before finishing.'
-    return sharePct >= 50 ? 'Claude loses most of its step time in a test, fix, test loop.' : `A test, fix, test loop takes ${FlowText.pct(sharePct)} of the agent's step time.`
+    return sharePct >= 50 ? 'The agent loses most of its step time in a test, fix, test loop.' : `A test, fix, test loop takes ${FlowText.pct(sharePct)} of the agent's step time.`
   }
 
   static pct(share: number): string {
@@ -210,7 +210,7 @@ export class FlowText {
   static failCalloutDetail(editBack: number): string {
     const base = FactWords.testsFailed()
     // editBack counts test runs followed straight away by an edit, failed or not
-    return editBack > 0 ? `${base} After ${editBack} test ${editBack === 1 ? 'run' : 'runs'}, Claude went straight back to editing.` : base
+    return editBack > 0 ? `${base} After ${editBack} test ${editBack === 1 ? 'run' : 'runs'}, the agent went straight back to editing.` : base
   }
 
   static failCalloutLink(failed: number): string {

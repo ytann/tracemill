@@ -55,9 +55,9 @@ export const SCORE_V093_WORDS = {
     const n = (k: number, one: string, many: string): string => `${k} ${k === 1 ? one : many}`
     const counts = `${n(corrections, 'correction', 'corrections')}, ${n(permissions, 'permission prompt', 'permission prompts')} and ${n(questions, 'question', 'questions')}.`
     const top = Math.max(corrections, permissions, questions)
-    const act = top === corrections ? 'Corrections cost the most: write what you corrected into CLAUDE.md, so the agent stops repeating it.'
-      : top === permissions ? 'Permission prompts cost the most: allow the safe commands it keeps asking for in your Claude Code settings.'
-        : 'Questions cost the most: put the answers it keeps asking for in CLAUDE.md or in your first prompt.'
+    const act = top === corrections ? 'Corrections cost the most: write what you corrected into your rules file, so the agent stops repeating it.'
+      : top === permissions ? 'Permission prompts cost the most: allow the safe commands it keeps asking for in your agent’s settings.'
+        : 'Questions cost the most: put the answers it keeps asking for in your rules file or in your first prompt.'
     const denied = denials === 0 ? '' : ` The ${denials} permission ${denials === 1 ? 'denial on Evidence was a rule refusing a call' : 'denials on Evidence were rules refusing calls'}, not a prompt you answered, so ${denials === 1 ? 'it is' : 'they are'} not counted here.`
     return `${counts}${denied} ${act}`
   },

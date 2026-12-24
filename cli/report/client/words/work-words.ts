@@ -54,7 +54,7 @@ export const WORK_WORDS = {
       afterCommit: 'Tasks with edits or failures after a commit',
       friction: 'Tasks with a blocked or failed call',
       failed: 'Tasks with failed tool calls or tests',
-      correction: 'Tasks where you corrected Claude',
+      correction: 'Tasks where you corrected the agent',
       settled: {
         mark: 'Tasks settled by your own mark',
         logs: 'Tasks settled by tests, commits and corrections',

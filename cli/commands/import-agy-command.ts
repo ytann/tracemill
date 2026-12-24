@@ -74,7 +74,7 @@ export class ImportAgyCommand {
     }
     env.out(`imported ${res.imported} events from ${res.sessions} sessions into ${name}; ${res.skipped} lines skipped`)
     if (res.already > 0) env.out(`${res.already} events were already there`)
-    if (build) return ImportAgyCommand.buildReport(name, root, env)
+    if (build) return ImportAgyCommand.buildReports([name], root, env)
     env.out(`next: bun cli/main.ts migrate --root ${root} && bun cli/main.ts report ${name} --root ${root}`)
     env.out('tip: add --build to run migrate and report automatically, or switch judge with: bun cli/main.ts config judge agy')
     return 0
@@ -96,7 +96,8 @@ export class ImportAgyCommand {
     }
     const cutoff = env.now() - days * DAY
     const meta = ImportAgyCommand.readSummaries(join(agyDir, 'conversation_summaries.db'))
-    const found = await ImportAgyCommand.discoverSessions(brainDir, meta, cutoff, max)
+    const recent = await ImportAgyCommand.discoverSessions(brainDir, meta, cutoff)
+    const found = recent.slice(0, max)
     if (found.length === 0) {
       env.out(`no agy sessions from the last ${recentRaw} days`)
       return 0
@@ -120,6 +121,7 @@ export class ImportAgyCommand {
       })
     }
     if (byCase.size === 0) return 1
+    const left = recent.length - found.length
     let topCase = ''
     let topCount = -1
     for (const [name, s] of byCase) {
@@ -130,9 +132,10 @@ export class ImportAgyCommand {
         topCount = score
       }
     }
+    if (left > 0) env.out(`${left} older ${left === 1 ? 'session' : 'sessions'} from the last ${recentRaw} days ${left === 1 ? 'was' : 'were'} left out (the limit is ${max}). To include them, add: --max ${recent.length}`)
     if (topCase) {
       if (view) await ImportAgyCommand.viewCases([...byCase.keys()], topCase, root, env)
-      if (build) return ImportAgyCommand.buildReport(topCase, root, env)
+      if (build) return ImportAgyCommand.buildReports([...byCase.keys()], root, env)
       env.out(`next: bun cli/main.ts migrate --root ${root} && bun cli/main.ts report ${topCase} --root ${root}`)
       env.out('tip: add --build to run migrate and report automatically, or switch judge with: bun cli/main.ts config judge agy')
     }
@@ -148,10 +151,12 @@ export class ImportAgyCommand {
     env.out(`page: ${join(env.pipelineDir, 'viewer', `${top}.html`)}`)
   }
 
-  private static async buildReport(caseName: string, root: string, env: CliEnv): Promise<number> {
+  private static async buildReports(cases: string[], root: string, env: CliEnv): Promise<number> {
     const migrateCode = await MigrateCommand.run(['--root', root], env)
     if (migrateCode !== 0) return migrateCode
-    return ReportCommand.run([caseName, '--root', root], env)
+    let code = 0
+    for (const name of cases) code = (await ReportCommand.run([name, '--root', root], env)) || code
+    return code
   }
 
   private static async importFile(
@@ -264,7 +269,6 @@ export class ImportAgyCommand {
     brainDir: string,
     meta: Map<string, ConversationMeta>,
     cutoff: number,
-    max: number,
   ): Promise<FoundSession[]> {
     const entries = await readdir(brainDir)
     const found: FoundSession[] = []
@@ -287,6 +291,6 @@ export class ImportAgyCommand {
         mtimeMs: effectiveMs,
       })
     }
-    return found.sort((a, b) => b.mtimeMs - a.mtimeMs).slice(0, max)
+    return found.sort((a, b) => b.mtimeMs - a.mtimeMs)
   }
 }

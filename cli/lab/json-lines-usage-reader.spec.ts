@@ -48,3 +48,29 @@ describe('JsonLinesUsageReader', () => {
     expect(new JsonLinesUsageReader().read('')).toEqual({ tokens: null, modelSteps: 0, codeSteps: 0, mistakes: [] })
   })
 })
+
+describe('JsonLinesUsageReader with agy', () => {
+  const usage = (input: number, output: number, cached: number): string => `{"input_tokens":${input},"output_tokens":${output},"thinking_tokens":5,"cache_read_tokens":${cached},"total_tokens":${input + output}}`
+
+  test('--output-format json: the total counts what was read from the cache too; thinking is inside the output', () => {
+    const stdout = `{"conversation_id":"c1","status":"SUCCESS","response":"ok","num_turns":1,"usage":${usage(100, 20, 1000)}}\n`
+    expect(new JsonLinesUsageReader().read(stdout)).toEqual({ tokens: 1120, modelSteps: 0, codeSteps: 0, mistakes: [] })
+  })
+
+  test('--output-format stream-json: the result wins, each answer is one model step, and a failed tool call is listed', () => {
+    const stdout = [
+      `{"event":"step_update","step_update":{"step_index":1,"state":"DONE","step_type":"agent_response","usage":${usage(10, 2, 0)}}}`,
+      '{"event":"step_update","step_update":{"step_index":2,"state":"ACTIVE","step_type":"tool","tool_name":"run_command"}}',
+      '{"event":"step_update","step_update":{"step_index":2,"state":"ERROR","step_type":"tool","tool_name":"run_command"}}',
+      `{"event":"step_update","step_update":{"step_index":3,"state":"DONE","step_type":"agent_response","usage":${usage(3, 1, 10)}}}`,
+      `{"event":"result","result":{"conversation_id":"c1","status":"SUCCESS","usage":${usage(13, 3, 10)}}}`,
+    ].join('\n')
+    expect(new JsonLinesUsageReader().read(stdout)).toEqual({ tokens: 26, modelSteps: 2, codeSteps: 0, mistakes: ['failed|run_command'] })
+  })
+
+  test('without a result line the answers are summed', () => {
+    const line = `{"event":"step_update","step_update":{"step_index":1,"state":"DONE","step_type":"agent_response","usage":${usage(10, 2, 8)}}}`
+    expect(new JsonLinesUsageReader().read(line).tokens).toBe(20)
+    expect(new JsonLinesUsageReader().read(line, true).tokens).toBeNull()
+  })
+})

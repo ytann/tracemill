@@ -1,3 +1,4 @@
+import { Database } from 'bun:sqlite'
 import { afterEach, describe, expect, test } from 'bun:test'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -115,5 +116,49 @@ describe('ImportAgyCommand', () => {
     const { env, err } = makeEnv(dir)
     expect(await ImportAgyCommand.run([], env)).toBe(2)
     expect(err[0]).toContain('usage:')
+  })
+})
+
+/** an agy folder with one session per workspace, newest last */
+const agyWith = (dir: string, workspaces: string[]): string => {
+  const agyDir = join(dir, 'agy')
+  mkdirSync(agyDir, { recursive: true })
+  const db = new Database(join(agyDir, 'conversation_summaries.db'))
+  db.run('CREATE TABLE conversation_summaries (conversation_id TEXT, workspace_uris TEXT, last_modified_time TEXT)')
+  workspaces.forEach((w, i) => {
+    const logs = join(agyDir, 'brain', `conv-${i}`, '.system_generated', 'logs')
+    mkdirSync(logs, { recursive: true })
+    writeFileSync(join(logs, 'transcript.jsonl'), sampleTranscript)
+    db.run('INSERT INTO conversation_summaries VALUES (?, ?, ?)', [`conv-${i}`, w, '2026-12-21T12:00:00Z'])
+  })
+  db.close()
+  return agyDir
+}
+
+describe('ImportAgyCommand --recent', () => {
+  test('says how many older sessions --max left out, and how to include them', async () => {
+    const dir = makeTemp()
+    const agyDir = agyWith(dir, ['/w/a', '/w/a', '/w/a'])
+    const { env, out } = makeEnv(dir)
+    expect(await ImportAgyCommand.run(['--recent', '7', '--agy-dir', agyDir, '--max', '1'], env)).toBe(0)
+    expect(out.join('\n')).toContain('2 older sessions from the last 7 days were left out (the limit is 1). To include them, add: --max 3')
+  })
+
+  test('says nothing about a limit that left nothing out', async () => {
+    const dir = makeTemp()
+    const agyDir = agyWith(dir, ['/w/a'])
+    const { env, out } = makeEnv(dir)
+    expect(await ImportAgyCommand.run(['--recent', '7', '--agy-dir', agyDir], env)).toBe(0)
+    expect(out.join('\n')).not.toContain('left out')
+  })
+
+  test('--build writes the report of every project, not only the one with most events', async () => {
+    const dir = makeTemp()
+    const agyDir = agyWith(dir, ['/w/alpha', '/w/alpha', '/w/beta'])
+    const { env, out } = makeEnv(dir)
+    expect(await ImportAgyCommand.run(['--recent', '7', '--agy-dir', agyDir, '--build'], env)).toBe(0)
+    const wrote = out.filter((l) => l.startsWith('wrote ')).join('\n')
+    expect(wrote).toContain('alpha')
+    expect(wrote).toContain('beta')
   })
 })

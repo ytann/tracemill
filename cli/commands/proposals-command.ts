@@ -1,4 +1,5 @@
 import { AppliedFile } from '../applied-file'
+import { RuleTarget } from '../rule-target'
 import { ApplyCommand } from './apply-command'
 import { CaseAnalysis } from './case-analysis'
 import { CaseData } from './case-data'
@@ -24,7 +25,7 @@ export class ProposalsCommand {
     const events = await CaseData.events(env, name, config)
     const proposals = CaseAnalysis.proposals(events, config, await CaseData.dismissed(env))
     if (proposals.length === 0) env.out('no proposals')
-    for (const p of proposals) env.out(`${p.id} | ${p.finding} | ${p.target} | ${p.text} | ${p.saving.basis}`)
+    for (const p of proposals) env.out(`${p.id} | ${p.finding} | ${RuleTarget.choose(events, p.target).target} | ${p.text} | ${p.saving.basis}`)
     return 0
   }
 
@@ -44,7 +45,7 @@ export class ProposalsCommand {
       env.err(`no proposal ${id} in ${name ?? 'any case'}`)
       return 1
     }
-    if (!(await AppliedFile.record(env, { id, text: p.text, target: p.target, kinds: p.kinds, ts }))) return 1
+    if (!(await AppliedFile.record(env, { id, text: p.text, target: RuleTarget.choose(events, p.target).target, kinds: p.kinds, ts }))) return 1
     env.out(`recorded ${id} as applied on ${new Date(ts).toISOString().slice(0, 10)}`)
     return 0
   }
