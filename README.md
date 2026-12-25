@@ -84,31 +84,16 @@ You need Claude Code or Antigravity (`agy`), and Node 18 or newer. The page also
 
 Want to look first? [Open the live demo](https://ytann.github.io/tracemill/demo/), or run `npx tracemill@beta demo --out demo.html` (needs bun, installs nothing).
 
-```mermaid
-flowchart LR
-  A["Install once"] --> B{"Which agent?"}
-  B -- "Claude Code" --> C["npx tracemill@beta"]
-  B -- "Antigravity (agy)" --> D["npx tracemill@beta install agy"]
-  C --> E["Say yes to reading past sessions<br/>(optional)"]
-  D --> E
-  E --> F["First report"]
-  F --> G["Work as usual.<br/>Sessions record themselves"]
-```
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/getting-started-dark.png">
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/getting-started-light.png" alt="Four steps: install once with npx tracemill@beta (add install agy for Antigravity); work as usual while every session is recorded; open your report with /process-view (with agy, open the file); fix what repeats by copying the fix or adding a guard. Then check it helped, in Before and after, and keep working" width="100%">
+</picture>
 
 ### One run, from your side
 
-```mermaid
-flowchart TD
-  A["You start a session in your project"] --> B["You work with the agent as usual"]
-  B --> C["Tracemill records each step on your machine"]
-  C --> D["The page is rebuilt by itself"]
-  D --> E["You open the page"]
-  E --> F{"Something keeps going wrong?"}
-  F -- "no" --> A
-  F -- "yes" --> G["Copy the fix, or switch on a guard"]
-  G --> H["Keep working, then check<br/>Before and after"]
-  H --> A
-```
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/getting-started.gif" alt="A film of one run on a made-up project: install in a terminal, a session that is recorded, /process-view, then the report's overview and its repeated mistakes" width="100%">
+
+A made-up project. The terminal is redrawn, the report is the real page.
 
 | Step | Claude Code | `agy` |
 |---|---|---|
