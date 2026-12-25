@@ -2,6 +2,10 @@
 
 All notable changes to Tracemill are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.0-beta.5
+
+- README: getting started is now a sketch of the four steps and a short film of one run.
+
 ## 1.0.0-beta.4
 
 - Antigravity (`agy`): guards switched on with `guards <project> --watch|--on <id>` now run in `agy` too, and commands that would change Tracemill's event log are refused, as in Claude Code. A rule that asks has no effect when `agy` is set to always proceed. If you installed for `agy` earlier, run `install agy` again.

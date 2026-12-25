@@ -1,4 +1,4 @@
-// Records the README's pictures from the real report with its made-up project. bun scripts/readme-visuals.ts [--out docs/readme]. Needs Chrome, IBM Plex and ffmpeg.
+// Records the README's pictures from the real report with its made-up project. bun scripts/readme-visuals.ts [--out docs/readme]. Needs Chrome, IBM Plex, Comic Neue and ffmpeg.
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -7,6 +7,7 @@ import type { ThemeName } from './capture/capture-page'
 import { CdpClient } from './capture/cdp-client'
 import { ChromeLauncher } from './capture/chrome-launcher'
 import { FixtureBuilder } from './capture/fixture-builder'
+import { GettingStartedPictures } from './capture/getting-started-pictures'
 import { GifRecorder, type Clip } from './capture/gif-recorder'
 
 const FPS = 15
@@ -48,6 +49,7 @@ export class ReadmeVisuals {
           await page.close()
         }
       }))
+      await GettingStartedPictures.make(cdp, file, tmp, out)
     } finally {
       await chrome.stop()
       rmSync(tmp, { recursive: true, force: true })
