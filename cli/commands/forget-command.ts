@@ -150,6 +150,10 @@ export class ForgetCommand {
       await rm(reportPath, { recursive: true, force: true }).catch(() => undefined)
     }
 
+    // the pending session-start line, and what agy's rules noted: the notes hold file paths
+    await rm(join(env.pipelineDir, 'notices', `${folderName}.json`), { force: true }).catch(() => undefined)
+    await rm(join(env.pipelineDir, 'agy-guard', folderName), { recursive: true, force: true }).catch(() => undefined)
+
     env.out('deleted')
     return 0
   }
@@ -174,7 +178,7 @@ export class ForgetCommand {
       env.out('backups are not changed; delete them by hand if you want them gone')
     }
     if (plan.settings.length > 0) env.out(`kept: ${plan.settings.join(', ')} (your guards and their test results; delete them by hand if you want them gone)`)
-    env.out('Claude Code keeps its own transcripts of this project. A later backfill in its folder reads them again.')
+    env.out('Your coding agent keeps its own transcripts of this project. A later backfill (Claude Code) or import-agy (agy) reads them again.')
     env.out('browser local storage (saved groups, theme choice) stays in the browser')
   }
 

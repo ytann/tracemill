@@ -146,6 +146,17 @@ describe('ForgetCommand', () => {
     expect(w.err.join('\n')).toContain('no such project')
   })
 
+  test('removes the pending line and the agy guard notes of the project, which hold its file paths', async () => {
+    const w = makeWorld()
+    mkdirSync(join(w.pipelineDir, 'notices'))
+    mkdirSync(join(w.pipelineDir, 'agy-guard', 'demo-shop'), { recursive: true })
+    writeFileSync(join(w.pipelineDir, 'notices', 'demo-shop.json'), '{}')
+    writeFileSync(join(w.pipelineDir, 'agy-guard', 'demo-shop', 'c1.jsonl'), '{}')
+    expect(await ForgetCommand.run(['demo-shop', '--yes'], w.env)).toBe(0)
+    expect(existsSync(join(w.pipelineDir, 'notices', 'demo-shop.json'))).toBe(false)
+    expect(existsSync(join(w.pipelineDir, 'agy-guard', 'demo-shop'))).toBe(false)
+  })
+
   test('removes the page made by report too, and names the guards and transcripts it keeps', async () => {
     const w = makeWorld()
     writeFileSync(join(w.pipelineDir, 'viewer', 'demo-shop-report.html'), '<html></html>')

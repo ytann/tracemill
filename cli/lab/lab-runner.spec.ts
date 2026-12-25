@@ -191,6 +191,21 @@ describe('LabRunner', () => {
     expect(readdirSync(work)).toEqual([])
   })
 
+  test('a guard test with agy puts the guard hook into each copy, both setups alike, and takes it out before the check', async () => {
+    const guard: GuardRule = { v: 1, id: 'read-first', title: 't', on: { tools: ['Edit'] }, condition: { kind: 'repeat', times: 2 }, action: 'hint', message: 'm', fromMistakes: [] }
+    const seen: unknown[] = []
+    const { lab } = make(freshLedger(), (argv, cwd) => {
+      const file = join(cwd, '.agents', 'hooks.json')
+      seen.push([argv[0], existsSync(file) ? Object.keys((JSON.parse(readFileSync(file, 'utf8')) as Record<string, Record<string, unknown>>)['tracemill-lab']!).sort() : null])
+      return ok()
+    })
+    const agy = (id: string, more: Partial<LabHarness> = {}): LabHarness => harness(id, { command: ['agy', '-p', '{prompt}'], ...more })
+    await lab.run(plan({ tasks: [task('t1')], harnesses: [agy('a'), agy('b', { guard })], repeats: 1 }))
+    const events = ['PostToolUse', 'PreInvocation', 'PreToolUse']
+    expect(seen.filter((x) => (x as string[])[0] === 'agy')).toEqual([['agy', events], ['agy', events]])
+    expect(seen.filter((x) => (x as string[])[0] !== 'agy').map((x) => (x as unknown[])[1])).toEqual([null, null])
+  })
+
   test('only the env of the plan is given to the agent and the check; the parent env is not', async () => {
     process.env.TM_LAB_TEST_SECRET = 'leak'
     try {

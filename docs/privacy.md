@@ -2,9 +2,13 @@
 
 Your logs stay on your machine. The only network calls Tracemill can make are the judge, if you turn it on, and one optional setup call on first use.
 
+## Antigravity (agy)
+
+The `agy` plugin records your sessions into the same folder, `~/.claude/pipeline/`, even if you do not use Claude Code. Recording and viewing call no model. The judge is off unless you turn it on: `npx tracemill@beta config judge agy --confirm-send-data` sends steps to Google through your `agy`. `npx tracemill@beta uninstall agy` removes the plugin and leaves your logs.
+
 ## Judge
 
-The judge is off until you say yes. Tracemill asks once in your first session; closing the question means no. If you agree, each report build sends a short description of steps not checked yet (stage, tool, command head, file paths, outcome, the start of your request, or the project name when no request was recorded) to your own Claude.
+The judge is off until you say yes. In Claude Code, Tracemill asks once in your first session; closing the question means no. If you agree, each report build sends a short description of steps not checked yet (stage, tool, command head, file paths, outcome, the start of your request, or the project name when no request was recorded) to your own Claude.
 
 From 1.0.0-beta.2 it also asks once about each finished task as a whole: the first 80 characters of your request, the task type, how many steps it had and how many failed, up to 8 last steps with the same fields as above, whether the last test passed and whether a commit was made.
 
@@ -108,6 +112,8 @@ The CSV and XES downloads hold times, steps, stages, outcomes and who acted, wit
 ## Past sessions at install
 
 Only if you answer yes (Enter means yes; with no terminal it means no), the installer reads your Claude Code transcripts under `~/.claude/projects`, and the git history and `PROJECT_MANIFEST.md` of those folders. What it keeps is cut and redacted like recorded events.
+
+`install agy` offers the same for your `agy` sessions from the past 30 days, read from `~/.gemini/antigravity-cli` without changing them.
 
 ## Imported logs
 

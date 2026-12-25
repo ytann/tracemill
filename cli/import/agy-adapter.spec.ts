@@ -142,3 +142,18 @@ describe('AgyAdapter', () => {
     expect(a).toEqual(b)
   })
 })
+
+test('agy adapter: tool args stored as JSON strings are decoded, also when the log cut them short', () => {
+  const at = '2026-12-20T10:00:00Z'
+  const call = (args: object) => ({ type: 'PLANNER_RESPONSE', created_at: at, tool_calls: [args] })
+  const text = [
+    call({ name: 'run_command', args: { CommandLine: JSON.stringify('bun test cli'), toolSummary: JSON.stringify('Run the tests') } }),
+    call({ name: 'call_mcp_tool', args: { ServerName: JSON.stringify('docs'), ToolName: JSON.stringify('search') } }),
+    call({ name: 'run_command', args: { CommandLine: '"git log --oneline' } }),
+  ].map((l) => JSON.stringify(l)).join('\n')
+  const events = [...new AgyAdapter(tagger, 's1').read(text).sessions.values()][0]!
+  const calls = events.filter((e) => e.event_type === 'tool_call')
+  expect(calls[0]).toMatchObject({ command_head: 'bun', command_sub: 'test', intent: 'Run the tests' })
+  expect(calls[1]!.raw_tool).toBe('mcp__docs__search')
+  expect(calls[2]).toMatchObject({ command_head: 'git', command_sub: 'log' })
+})

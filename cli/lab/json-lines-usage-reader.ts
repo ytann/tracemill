@@ -14,6 +14,14 @@ export class JsonLinesUsageReader implements UsageReader {
       const obj = JsonLinesUsageReader.parse(line)
       if (obj === null) continue
       if (obj.type === 'result' && JsonLinesUsageReader.isObj(obj.usage)) total = JsonLinesUsageReader.sum(obj.usage) ?? total
+      // agy: one object (--output-format json), or a `result` event (stream-json)
+      const ended = obj.event === 'result' && JsonLinesUsageReader.isObj(obj.result) ? obj.result : typeof obj.conversation_id === 'string' ? obj : null
+      if (ended !== null && JsonLinesUsageReader.isObj(ended.usage)) total = JsonLinesUsageReader.sum(ended.usage) ?? total
+      const step = obj.event === 'step_update' && JsonLinesUsageReader.isObj(obj.step_update) ? obj.step_update : null
+      if (step !== null) {
+        if (step.step_type === 'agent_response' && JsonLinesUsageReader.isObj(step.usage)) perMessage.set(`step ${String(step.step_index)}`, JsonLinesUsageReader.sum(step.usage))
+        if (step.step_type === 'tool' && step.state === 'ERROR') mistakes.push(`failed|${JsonLinesUsageReader.toolName(step)}`)
+      }
       const message = JsonLinesUsageReader.isObj(obj.message) ? obj.message : null
       const holder = message ?? (obj.type === 'message_end' || obj.type === 'assistant' ? obj : null)
       if (holder !== null && JsonLinesUsageReader.isObj(holder.usage)) {
@@ -36,7 +44,7 @@ export class JsonLinesUsageReader implements UsageReader {
 
   /** everything read and written, cached or not, so a warm cache does not make a harness look cheaper */
   private static sum(usage: Obj): number | null {
-    const pairs = [['input', 'input_tokens'], ['output', 'output_tokens'], ['cacheWrite', 'cache_creation_input_tokens'], ['cacheRead', 'cache_read_input_tokens']] as const
+    const pairs = [['input', 'input_tokens'], ['output', 'output_tokens'], ['cacheWrite', 'cache_creation_input_tokens'], ['cacheRead', 'cache_read_input_tokens'], ['cacheRead', 'cache_read_tokens']] as const
     // a usage without the two counts everyone names is a shape we do not know
     if (!pairs.slice(0, 2).every(([short, long]) => typeof (usage[short] ?? usage[long]) === 'number')) return null
     return pairs.reduce((sum, [short, long]) => sum + JsonLinesUsageReader.count(usage, short, long), 0)

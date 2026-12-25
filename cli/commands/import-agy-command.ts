@@ -15,11 +15,12 @@ import { CliArgs } from './cli-args'
 import type { CliEnv } from './cli-env'
 import { MigrateCommand } from './migrate-command'
 import { ReportCommand } from './report-command'
+import { ViewCommand } from './view-command'
 
 const USAGE = [
   'usage:',
   '  import-agy <transcript.jsonl> --case <name> [--root <eventsRoot>] [--build]',
-  '  import-agy --recent <days> [--max <n>] [--agy-dir <path>] [--root <eventsRoot>] [--build]',
+  '  import-agy --recent <days> [--max <n>] [--agy-dir <path>] [--root <eventsRoot>] [--build] [--view]',
 ].join('\n')
 const CASE = /^[A-Za-z0-9_][A-Za-z0-9._-]{0,99}$/
 const DAY = 86_400_000
@@ -42,10 +43,11 @@ interface FoundSession {
 export class ImportAgyCommand {
   static async run(args: string[], env: CliEnv): Promise<number> {
     const build = args.includes('--build')
-    const filtered = args.filter((arg) => arg !== '--build')
+    const view = args.includes('--view')
+    const filtered = args.filter((arg) => arg !== '--build' && arg !== '--view')
     const a = new CliArgs(filtered)
     if (a.flag('--recent') !== undefined || filtered.includes('--recent')) {
-      return ImportAgyCommand.runRecent(a, env, build)
+      return ImportAgyCommand.runRecent(a, env, build, view)
     }
     return ImportAgyCommand.runSingle(a, env, build)
   }
@@ -72,13 +74,13 @@ export class ImportAgyCommand {
     }
     env.out(`imported ${res.imported} events from ${res.sessions} sessions into ${name}; ${res.skipped} lines skipped`)
     if (res.already > 0) env.out(`${res.already} events were already there`)
-    if (build) return ImportAgyCommand.buildReport(name, root, env)
+    if (build) return ImportAgyCommand.buildReports([name], root, env)
     env.out(`next: bun cli/main.ts migrate --root ${root} && bun cli/main.ts report ${name} --root ${root}`)
     env.out('tip: add --build to run migrate and report automatically, or switch judge with: bun cli/main.ts config judge agy')
     return 0
   }
 
-  private static async runRecent(a: CliArgs, env: CliEnv, build: boolean): Promise<number> {
+  private static async runRecent(a: CliArgs, env: CliEnv, build: boolean, view: boolean): Promise<number> {
     const recentRaw = a.flag('--recent')
     const days = Number(recentRaw)
     const max = Number(a.flag('--max') ?? DEFAULT_MAX)
@@ -94,7 +96,8 @@ export class ImportAgyCommand {
     }
     const cutoff = env.now() - days * DAY
     const meta = ImportAgyCommand.readSummaries(join(agyDir, 'conversation_summaries.db'))
-    const found = await ImportAgyCommand.discoverSessions(brainDir, meta, cutoff, max)
+    const recent = await ImportAgyCommand.discoverSessions(brainDir, meta, cutoff)
+    const found = recent.slice(0, max)
     if (found.length === 0) {
       env.out(`no agy sessions from the last ${recentRaw} days`)
       return 0
@@ -118,6 +121,7 @@ export class ImportAgyCommand {
       })
     }
     if (byCase.size === 0) return 1
+    const left = recent.length - found.length
     let topCase = ''
     let topCount = -1
     for (const [name, s] of byCase) {
@@ -128,18 +132,31 @@ export class ImportAgyCommand {
         topCount = score
       }
     }
+    if (left > 0) env.out(`${left} older ${left === 1 ? 'session' : 'sessions'} from the last ${recentRaw} days ${left === 1 ? 'was' : 'were'} left out (the limit is ${max}). To include them, add: --max ${recent.length}`)
     if (topCase) {
-      if (build) return ImportAgyCommand.buildReport(topCase, root, env)
+      if (view) await ImportAgyCommand.viewCases([...byCase.keys()], topCase, root, env)
+      if (build) return ImportAgyCommand.buildReports([...byCase.keys()], root, env)
       env.out(`next: bun cli/main.ts migrate --root ${root} && bun cli/main.ts report ${topCase} --root ${root}`)
       env.out('tip: add --build to run migrate and report automatically, or switch judge with: bun cli/main.ts config judge agy')
     }
     return 0
   }
 
-  private static async buildReport(caseName: string, root: string, env: CliEnv): Promise<number> {
+  /** builds the page of every case, then prints the page of the top case (the one with the most events) */
+  private static async viewCases(cases: string[], top: string, root: string, env: CliEnv): Promise<void> {
+    // the pages are the output here; the view's own lines are not wanted
+    const quiet: CliEnv = { ...env, out: () => {} }
+    for (const name of cases) await ViewCommand.run([name, '--root', root], quiet)
+    // case names are checked to be file-safe, so the page is named by the case
+    env.out(`page: ${join(env.pipelineDir, 'viewer', `${top}.html`)}`)
+  }
+
+  private static async buildReports(cases: string[], root: string, env: CliEnv): Promise<number> {
     const migrateCode = await MigrateCommand.run(['--root', root], env)
     if (migrateCode !== 0) return migrateCode
-    return ReportCommand.run([caseName, '--root', root], env)
+    let code = 0
+    for (const name of cases) code = (await ReportCommand.run([name, '--root', root], env)) || code
+    return code
   }
 
   private static async importFile(
@@ -196,7 +213,8 @@ export class ImportAgyCommand {
     return { imported, already, skipped: adapted.skipped, sessions, total, error: null }
   }
 
-  private static sessionIdFromPath(file: string): string {
+  /** the session id of a transcript.jsonl path: the folder above .system_generated */
+  static sessionIdFromPath(file: string): string {
     const marker = '/.system_generated/logs/'
     const normalized = file.replace(/\\/g, '/')
     const idx = normalized.indexOf(marker)
@@ -217,7 +235,7 @@ export class ImportAgyCommand {
       }>
       for (const row of rows) {
         if (typeof row.conversation_id !== 'string') continue
-        const caseName = ImportAgyCommand.caseFromWorkspaceUris(row.workspace_uris)
+        const caseName = ImportAgyCommand.caseName(row.workspace_uris)
         const ms = typeof row.last_modified_time === 'string' ? Date.parse(row.last_modified_time) : 0
         map.set(row.conversation_id, { caseName, lastModifiedMs: Number.isFinite(ms) ? ms : 0 })
       }
@@ -229,7 +247,8 @@ export class ImportAgyCommand {
     return map
   }
 
-  private static caseFromWorkspaceUris(raw: unknown): string {
+  /** the case name for a workspace: its folder name, from a plain path, a file URI or a JSON list; agy when there is none */
+  static caseName(raw: unknown): string {
     if (typeof raw !== 'string' || raw.trim() === '') return 'agy'
     let first = raw.trim()
     try {
@@ -250,7 +269,6 @@ export class ImportAgyCommand {
     brainDir: string,
     meta: Map<string, ConversationMeta>,
     cutoff: number,
-    max: number,
   ): Promise<FoundSession[]> {
     const entries = await readdir(brainDir)
     const found: FoundSession[] = []
@@ -266,6 +284,7 @@ export class ImportAgyCommand {
       const info = meta.get(id)
       const effectiveMs = Math.max(mtimeMs, info?.lastModifiedMs ?? 0)
       if (effectiveMs < cutoff) continue
+      if (info?.caseName.startsWith('tracemill-judge')) continue
       found.push({
         id,
         file,
@@ -273,6 +292,6 @@ export class ImportAgyCommand {
         mtimeMs: effectiveMs,
       })
     }
-    return found.sort((a, b) => b.mtimeMs - a.mtimeMs).slice(0, max)
+    return found.sort((a, b) => b.mtimeMs - a.mtimeMs)
   }
 }

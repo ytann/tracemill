@@ -29,7 +29,7 @@ export const PROBLEMS_WORDS = {
     toolBadge: 'Use a tool',
     hookBadge: 'Use a hook',
     toolMeta: 'Always runs · no model call · standard tool',
-    claudeMdMeta: 'Less reliable: it works only when Claude remembers it',
+    claudeMdMeta: 'Less reliable: it works only when the agent remembers it',
     guardMeta: 'Strict: it stops the step. Off until you switch it on with npx tracemill@beta guards <project> --on <guard>',
     empty: 'No failure modes recorded yet.',
     unclassifiedName: 'Unclassified',

@@ -108,7 +108,7 @@ export class ProveCommand {
     await env.files.write(target, made)
     await plans.add(ProofBook.fixId(rule), target, `${plan.name}-${rule.id}`, made)
     env.out(`Wrote ${target}: your setup, and your setup with ${rule.id}. ${LabSchedule.jobs(LabPlanReader.read(made, dirname(target))).length} runs.`)
-    env.out('The command in the plan must start Claude Code with Tracemill in it; other agents do not read guards.')
+    env.out('The command in the plan must start Claude Code with Tracemill in it, or agy; other agents do not read guards.')
     env.out('Do not change the plan from here on: a changed one gives no verdict.')
     env.out(`1. bun cli/main.ts lab run ${target}`)
     env.out(`2. bun cli/main.ts prove ${name} ${rule.id} --plan ${target}`)
