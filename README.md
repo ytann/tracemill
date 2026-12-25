@@ -86,7 +86,7 @@ Want to look first? [Open the live demo](https://ytann.github.io/tracemill/demo/
 
 <picture>
 <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/getting-started-dark.png">
-<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/getting-started-light.png" alt="Four steps: install once with npx tracemill@beta (add install agy for Antigravity); work as usual while every session is recorded; open your report with /process-view (with agy, open the file); fix what repeats by copying the fix or adding a guard. Then check it helped, in Before and after, and keep working" width="100%">
+<img src="https://raw.githubusercontent.com/ytann/tracemill/v1.0.0-beta.4/docs/readme/getting-started-light.png" alt="Install once with npx tracemill@beta (add install agy for Antigravity), work as usual, open your report with /process-view (agy: open the file), fix what repeats, then check it helped" width="100%">
 </picture>
 
 ### One run, from your side
