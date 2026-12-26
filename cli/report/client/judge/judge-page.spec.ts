@@ -396,7 +396,7 @@ describe('Judge page: around it', () => {
     for (const hash of ['#settings/judge', '#settings']) {
       const root = render('off', hash)
       expect(headline(root)).toContain('The judge is off.')
-      expect(cls(root, 'tm-section-link').map((a) => [a.textContent, a.attributes['aria-current']])).toEqual([['Score', 'false'], ['Judge', 'page']])
+      expect(cls(root, 'tm-section-link').map((a) => [a.textContent, a.attributes['aria-current']])).toEqual([['Score', 'false'], ['Judge', 'page'], ['Token efficiency', 'false']])
     }
     const empty = { ...JudgeFixture.data('off'), events: [] }
     expect(choices(render(empty, '#settings/judge')).length).toBe(6)

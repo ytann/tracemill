@@ -137,7 +137,7 @@ The event log is append-only for the agent: Tracemill refuses agent edits, write
 
 ## Delete it
 
-Run `npx tracemill@beta forget <case>` to preview what will be deleted (event folder, database rows and reports). Add `--yes` to delete them.
+Run `npx tracemill@beta forget <case>` to preview what will be deleted (event folder, database rows, reports and what you said about its goals). Add `--yes` to delete them.
 
 - Backups in `~/.claude/pipeline/backups/` are separate copies and stay until you delete them by hand.
 - Marked steps in `judge-samples.json` and marked tasks in `task-marks.json` are kept for testing judges across projects.

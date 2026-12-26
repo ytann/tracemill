@@ -27,6 +27,7 @@ const SECTIONS: Partial<Record<ReportTab, Array<{ id: string; label: string }>>>
   score: [
     { id: 'score', label: 'Score' },
     { id: 'judge', label: 'Judge' },
+    { id: 'tokens', label: 'Token efficiency' },
   ],
   work: [
     { id: 'flow', label: 'Flow' },
@@ -188,14 +189,16 @@ export class ReportShell {
         }, s.label))
       }
       const secControls = Dom.el('div', { class: 'tm-section-controls' })
-      menus.renderSectionButtons(secControls, overlay, allRows, chosen, (ids) => {
+      // Token efficiency is worked out for the whole project: nothing to pick there
+      const picks = !(route.tab === 'score' && route.section === 'tokens')
+      if (picks) menus.renderSectionButtons(secControls, overlay, allRows, chosen, (ids) => {
         state.set({ sessions: ids })
         rerender()
       })
       navBar.appendChild(Dom.el('div', {
         class: tabChanged ? 'tm-sections animate' : 'tm-sections',
         'data-parent-tab': route.tab,
-      }, secLinks, secControls))
+      }, secLinks, ...(picks ? [secControls] : [])))
     }
 
     root.appendChild(overlay)
@@ -257,7 +260,8 @@ export class ReportShell {
 
     if (typeof window !== 'undefined') {
       window.onkeydown = (e: KeyboardEvent) => {
-        if (e.key === 'Escape' && SidePanel.isOpen()) SidePanel.close()
+        if (e.key === 'Tab') SidePanel.holdTab(e)
+        else if (e.key === 'Escape' && SidePanel.isOpen()) SidePanel.close()
         else if (e.key === 'Escape' && state.openMenu !== null) {
           state.set({ openMenu: null })
           menus.syncMenus()

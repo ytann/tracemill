@@ -1,0 +1,1 @@
+Tracemill Reportdemo-shop · last 30 daysSearchExport ▾Settings ▾DarkOverviewScoreWorkTroubleshootCompareScoreJudgeToken efficiency‹ OverviewHow much of what the model wrote reached the goal?How this is worked out ›Not measuredThis report holds no token efficiency figures. Make the report again; if they are still missing, the tokens command under “How this is worked out” says why.

@@ -172,7 +172,7 @@ export class DemoData {
     s.stage('Test').tests('ok', 14, 0).commit('fix webhook backoff')
 
     // t2: Fix bugs (correction)
-    s.after(10).prompt('src/server/api.ts still drops duplicate webhook events', 'correction')
+    s.after(10).prompt('no, src/server/api.ts still drops duplicate webhook events', 'correction')
     s.stage('Explore').reads('src/server/api.ts', 'src/server/pay.ts')
     s.stage('Fix').edits('src/server/api.ts', 'src/server/pay.ts')
     s.stage('Test').tests('ok', 15, 0).commit('dedupe webhook events')

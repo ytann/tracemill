@@ -91,6 +91,36 @@ export class SidePanel {
     return SidePanel.openId !== null
   }
 
+  /** Keeps Tab inside the open panel: past its last control comes the first, and back; from the dimmed page it comes in. */
+  static holdTab(e: { shiftKey?: boolean; preventDefault?: () => void }): void {
+    const panel = SidePanel.panel
+    if (!SidePanel.isOpen() || !panel) return
+    const stops = SidePanel.stops(panel)
+    if (stops.length === 0) return
+    const at = document.activeElement
+    const inside = at !== null && SidePanel.pathTo(panel, at) !== null
+    const edge = e.shiftKey ? stops[0]! : stops[stops.length - 1]!
+    if (inside && at !== edge && at !== panel) return
+    e.preventDefault?.()
+    // unlike opening, moving by key scrolls the panel to the control
+    ;((e.shiftKey ? stops[stops.length - 1]! : stops[0]!) as Focusable).focus?.()
+  }
+
+  /** the controls Tab stops at, in order; what is hidden or closed away is none */
+  private static stops(node: Element): Element[] {
+    const attr = (n: Element, name: string): string | null => n.getAttribute?.(name) ?? (n.attributes as unknown as Record<string, string | undefined>)[name] ?? null
+    const out: Element[] = []
+    for (const child of Array.from(node.children)) {
+      const seen = (child as { checkVisibility?: () => boolean }).checkVisibility?.() ?? attr(child, 'hidden') === null
+      if (!seen) continue
+      const tag = child.nodeName.toLowerCase()
+      const native = ['button', 'input', 'select', 'textarea', 'summary'].includes(tag) || (tag === 'a' && attr(child, 'href') !== null)
+      if ((native || attr(child, 'tabindex') !== null) && attr(child, 'tabindex') !== '-1' && attr(child, 'disabled') === null) out.push(child)
+      out.push(...SidePanel.stops(child))
+    }
+    return out
+  }
+
   /** The hash without its `more=` value: the page under the panel. */
   static baseHash(hash: string): string {
     const at = hash.indexOf('?')

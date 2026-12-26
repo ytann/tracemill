@@ -1,9 +1,10 @@
 import type { ProcessEvent } from '../../hooks/process/event'
 import { DemoData, type Demo } from './demo-data'
 import { DemoSession } from './demo-session'
+import { DemoTokens } from './demo-tokens'
 
-/** how a made-up task goes: straight through, one failed run, the same failure again, back to building, no read first, no test, or left failing */
-type Way = 'clean' | 'one-fix' | 'loop' | 'back' | 'blind' | 'untested' | 'left'
+/** how a made-up task goes: straight through, one failed run, the same failure again, back to building, no read first, no test, left failing, or a new file written twice */
+type Way = 'clean' | 'one-fix' | 'loop' | 'back' | 'blind' | 'untested' | 'left' | 'rewrite'
 type Task = [request: string, way: Way, ...files: string[]]
 interface Plan { id: string; day: number; hour: number; model: 'model-large' | 'model-small'; name: string; branch: string; tasks: Task[] }
 
@@ -87,7 +88,7 @@ const PLANS: Plan[] = [
     ['fix the form failing without a photo', 'left', 'src/refunds/form.tsx'],
   ] },
   { id: 'demo-j', day: -3, hour: 10, model: 'model-large', name: 'Admin tools', branch: 'feature/admin', tasks: [
-    ['add an admin page for orders', 'back', 'src/admin/orders.tsx', 'src/server/api.ts'],
+    ['add an admin page for orders', 'rewrite', 'src/admin/orders.tsx', 'src/server/api.ts'],
     ['add editing a product price', 'one-fix', 'src/admin/price.tsx'],
     ['fix admins seeing test orders', 'clean', 'src/admin/orders.tsx'],
     ['add an export of orders', 'clean', 'src/admin/export.ts'],
@@ -144,7 +145,7 @@ export class DemoHistory {
     const order = [...sessions].sort(([, a], [, b]) => a[0]!.ts - b[0]!.ts)
     return {
       ...small,
-      events: order.flatMap(([, events]) => events),
+      events: DemoTokens.spread(order.flatMap(([, events]) => events)),
       sessionNames: Object.fromEntries(order.map(([id]) => [id, names[id]!])),
       sessionBranches: Object.fromEntries(order.map(([id]) => [id, branches[id]!])),
     }
@@ -163,7 +164,10 @@ export class DemoHistory {
       s.stage('Build').edits(...files).stage('Test').tests('ok', passing, 0).commit(request)
       return
     }
-    s.stage('Explore').reads(...files).stage('Build').edits(...files)
+    s.stage('Explore').reads(...files)
+    s.stage('Build')
+    if (way === 'rewrite') s.creates(main).edits(...files.slice(1))
+    else s.edits(...files)
     if (way === 'untested') {
       s.commit(request)
       return
@@ -171,6 +175,7 @@ export class DemoHistory {
     s.stage('Test')
     if (way === 'one-fix') s.tests('fail', passing - 1, 1).stage('Fix').edits(main).stage('Test')
     if (way === 'back') s.tests('fail', passing - 2, 2).stage('Build').edits(main).stage('Test')
+    if (way === 'rewrite') s.tests('fail', passing - 2, 2).stage('Build').creates(main).stage('Test')
     if (way === 'loop' || way === 'left') {
       for (let i = 0; i < 3; i++) s.tests('fail', passing - 2, 2).stage('Fix').edits(main).stage('Test')
     }

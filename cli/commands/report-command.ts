@@ -3,6 +3,8 @@ import { join } from 'node:path'
 
 import { AppliedFile } from '../applied-file'
 import { DemoHistory } from '../demo/demo-history'
+import { DemoMarks } from '../demo/demo-marks'
+import { DemoOffTopic } from '../demo/demo-off-topic'
 import { GuardStatus } from '../guards/guard-status'
 import { ReportDatabase } from '../report/report-database'
 import { ReportDate } from '../report/facts/report-date'
@@ -20,7 +22,7 @@ export class ReportCommand {
     const cliPath = join(import.meta.dir, '..', 'main.ts')
 
     if (isDemo) {
-      const demo = DemoHistory.build()
+      const demo = DemoOffTopic.add(DemoHistory.build())
       const path = a.flag('--out') ?? `${env.pipelineDir}/viewer/${demo.caseName}-report.html`
       await ReportExporter.writeHtml(env, path, {
         caseName: demo.caseName,
@@ -37,6 +39,7 @@ export class ReportCommand {
         eventsRoot: env.eventsRoot,
         pipelineDir: env.pipelineDir,
         demo: true,
+        taskMarks: await DemoMarks.without(demo),
       })
       env.out(`wrote ${path}`)
       return 0

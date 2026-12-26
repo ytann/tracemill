@@ -268,3 +268,18 @@ test('says that task-marks.json and its backup keep text of a forgotten project,
   expect(w.out.join('\n')).toContain(`${path} (your marks on tasks; it cannot be read`)
   expect(existsSync(path)).toBe(true)
 })
+
+test('the goals file of the project is listed, stays without --yes, and goes with it; another project keeps its own', async () => {
+  const w = makeWorld()
+  const goals = join(w.pipelineDir, 'token-goals')
+  mkdirSync(goals)
+  for (const name of ['demo-shop', 'other-proj']) writeFileSync(join(goals, `${name}.json`), '{"version":1,"goals":[],"aside":[],"keep":[]}')
+  const line = `goals you named and tasks you left out: ${join(goals, 'demo-shop.json')}`
+  expect(await ForgetCommand.run(['demo-shop'], w.env)).toBe(2)
+  expect(w.out).toContain(line)
+  expect(existsSync(join(goals, 'demo-shop.json'))).toBe(true)
+  w.out.length = 0
+  expect(await ForgetCommand.run(['demo-shop', '--yes'], w.env)).toBe(0)
+  expect(w.out).toContain(line)
+  expect([existsSync(join(goals, 'demo-shop.json')), existsSync(join(goals, 'other-proj.json'))]).toEqual([false, true])
+})

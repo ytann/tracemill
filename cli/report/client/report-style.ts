@@ -13,6 +13,7 @@ import { FILES_STYLE } from './styles/files-style'
 import { EVIDENCE_STYLE } from './styles/evidence-style'
 import { OVERVIEW_FLOW_STYLE } from './styles/overview-flow-style'
 import { TASKS_STYLE } from './styles/tasks-style'
+import { TOKEN_EFFICIENCY_STYLE } from './styles/token-efficiency-style'
 
 const BASE_STYLE = `
 .tm-app { display: flex; flex-direction: column; min-height: 100vh; background: var(--page); color: var(--ink); font: 400 14px/1.45 "IBM Plex Sans", system-ui, sans-serif; }
@@ -335,4 +336,4 @@ const BASE_STYLE = `
 }
 ${SIDE_PANEL_STYLE}${TEMPLATES_STYLE}${MISTAKES_STYLE}${FLOW_STYLE}`
 
-export const REPORT_STYLE = [LAYOUT_STYLE, BASE_STYLE, UI_STYLE, SCORE_STYLE, RUNS_STYLE, COST_STYLE, JUDGE_STYLE, FILES_STYLE, EVIDENCE_STYLE, OVERVIEW_FLOW_STYLE, HARNESS_ALL_STYLE, TASKS_STYLE].join('\n')
+export const REPORT_STYLE = [LAYOUT_STYLE, BASE_STYLE, UI_STYLE, SCORE_STYLE, RUNS_STYLE, COST_STYLE, JUDGE_STYLE, FILES_STYLE, EVIDENCE_STYLE, OVERVIEW_FLOW_STYLE, HARNESS_ALL_STYLE, TASKS_STYLE, TOKEN_EFFICIENCY_STYLE].join('\n')
