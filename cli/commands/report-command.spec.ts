@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 
+import { DemoCommand } from '../demo/demo-command'
 import { ReportCommand } from './report-command'
 import { MemoryFileStore } from '../../hooks/process/fixtures/memory-file-store'
 import type { CliEnv } from './cli-env'
@@ -43,6 +44,17 @@ describe('ReportCommand', () => {
     expect(JSON.parse(facts!).schema).toBe('tracemill.facts')
     expect(await second.read('/tmp/r.facts.json')).toBe(facts)
     expect(await second.read('/tmp/r.html')).toBe(await first.read('/tmp/r.html'))
+  })
+
+  test('--demo shows the same token uses as the demo command', async () => {
+    const uses = async (run: (e: CliEnv) => Promise<number>): Promise<unknown> => {
+      const files = new MemoryFileStore()
+      expect(await run(env(files).env)).toBe(0)
+      return JSON.parse(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/.exec((await files.read('/tmp/r.html'))!)![1]!).tokenEfficiency
+    }
+    const demo = await uses((e) => DemoCommand.run(['--out', '/tmp/r.html'], e))
+    expect(demo).toBeDefined()
+    expect(await uses((e) => ReportCommand.run(['--demo', '--out', '/tmp/r.html'], e))).toEqual(demo)
   })
 
   test('missing database without --demo exits 1 with plain message', async () => {

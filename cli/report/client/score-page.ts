@@ -29,6 +29,7 @@ import { OverviewWords } from './words/overview-words'
 import { PAGE_WORDS } from './words/page-words'
 import { SCORE_PAGE_WORDS, SCORING_MODE_OPTIONS, SCORE_WORDS } from './words/score-words'
 import { SCORE_V093_WORDS as W } from './words/score-v093-words'
+import { TOKEN_WORDS } from './words/token-efficiency-words'
 
 type ScoreScope = 'project' | 'session' | 'week'
 
@@ -58,7 +59,8 @@ export class ScorePage {
         ? Dom.el('p', { class: 'tm-answer-q' }, SCORE_PAGE_WORDS.question)
         : AnswerHeader.render({ question: SCORE_PAGE_WORDS.question, headline: [Dom.el('span', { class: 'tm-wrap', title: SCORE_PAGE_WORDS.hints.headline }, ScorePage.headline(waterfall))], sub: view.scope === 'project' ? WholeProject.note(ctx) : undefined }),
       Dom.el('div', { class: 'tm-score-links' }, method,
-        Dom.el('a', { href: ReportRouter.link('score', 'judge') }, JUDGE_PAGE_WORDS.scoreLink(new JudgeState(ctx.data.judge).name)))))
+        Dom.el('a', { href: ReportRouter.link('score', 'judge') }, JUDGE_PAGE_WORDS.scoreLink(new JudgeState(ctx.data.judge).name)),
+        Dom.el('a', { href: ReportRouter.link('score', 'tokens') }, TOKEN_WORDS.scoreLink))))
 
     if (score === null || waterfall === null) {
       host.appendChild(ScorePage.buildEmpty(ctx, score))

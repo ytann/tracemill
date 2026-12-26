@@ -34,6 +34,8 @@ import type { ScoreResult } from '../score/score-result'
 import { ScoreRunner } from '../score/score-runner'
 import type { CurveAnchorRow, ScoreStore } from '../score/score-store'
 import { FileTaskMarkStore } from '../judge/file-task-mark-store'
+import { taskIdOf } from '../judge/task-mark'
+import type { TaskMarkStore } from '../judge/task-mark-store'
 import { JudgeRubric } from '../judge/judge-rubric'
 import { SuccessMeasure } from '../score/success-measure'
 import { TaskSettlingSource } from './task-settling-source'
@@ -50,6 +52,9 @@ import { Format } from '../viewer/client/format'
 import { STYLE } from '../viewer/client/style'
 import { Theme } from '../viewer/client/theme'
 import { SpendSource } from '../spend/spend-source'
+import type { TokenEfficiency } from '../tokens/token-efficiency'
+import { TokenEfficiencyMeter } from '../tokens/token-efficiency-meter'
+import { TokenGoalStore } from '../tokens/token-goal-store'
 import { TemplateWhy } from '../why/template-why'
 import { REPORT_STYLE } from './client/report-style'
 import type { Notice } from '../monitoring/notice'
@@ -244,7 +249,7 @@ export class ReportBuilder {
 
           // an area is 'checked' only when its detector passed a hand-check on file; none on file means counted
           const handcheck = await HandcheckSnapshot.from(new JsonlHandCheckLog(new NodeFileStore(), `${input.pipelineDir}/handchecks.jsonl`))
-          const marks = input.taskMarks ?? (input.demo === true ? { load: async () => [] } : new FileTaskMarkStore(new NodeFileStore(), FileTaskMarkStore.pathFor(input.pipelineDir)))
+          const marks = ReportBuilder.marks(input)
           const settled = await TaskSettlingSource.open(input.dbPath, marks, judged?.judgeId ?? null)
           const scored = ReportBuilder.collectScores(input.dbPath, input.caseName, events, input.config, input.generatedAt, resolveRef, judged?.judgeId ?? null, handcheck, input.applied ?? [], settled)
           settling = scored.settling
@@ -334,6 +339,7 @@ export class ReportBuilder {
       failures,
       failureModes,
       spend,
+      tokenEfficiency: await ReportBuilder.tokenEfficiency(input),
       benchmarks: loaded.file,
       judge,
       dbStats,
@@ -349,6 +355,26 @@ export class ReportBuilder {
     }
     data.facts = FactStamp.set(ReportFacts.compute(ReportFacts.inputOf(data, events)), FactStamp.of(events, input.generatedAt))
     return data
+  }
+
+  /** the user's own marks on tasks; none in a demo */
+  private static marks(input: ReportBuildInput): Pick<TaskMarkStore, 'load'> {
+    return input.taskMarks ?? (input.demo === true ? { load: async () => [] } : new FileTaskMarkStore(new NodeFileStore(), FileTaskMarkStore.pathFor(input.pipelineDir)))
+  }
+
+  /** over the whole log, also when the page shows only its newest steps; left out when what the user said about it cannot be read */
+  private static async tokenEfficiency(input: ReportBuildInput): Promise<TokenEfficiency | undefined> {
+    try {
+      return TokenEfficiencyMeter.measure({
+        events: input.events,
+        sessionBranches: input.sessionBranches,
+        marks: Object.fromEntries((await ReportBuilder.marks(input).load()).map((m) => [taskIdOf(m.input), m.mark])),
+        saved: input.demo === true ? undefined : await new TokenGoalStore(new NodeFileStore(), TokenGoalStore.pathFor(input.pipelineDir, input.caseName)).load(),
+        mapper: ActivityMapper.shared(input.config.mapping),
+      })
+    } catch {
+      return undefined
+    }
   }
 
   private static collectScores(

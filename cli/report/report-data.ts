@@ -14,6 +14,7 @@ import type { ScoreResult } from '../score/score-result'
 import type { ScoreExtrasData } from './score-extras'
 import type { SpendItem } from '../spend/spend-item'
 import type { TaskMode } from '../score/task-mode'
+import type { TokenEfficiency } from '../tokens/token-efficiency'
 import type { FactSet } from './facts/fact'
 import type { TaskSettling } from './task-settling'
 
@@ -160,6 +161,8 @@ export interface ReportData {
   failureModes: FailureModeSummary[]
   /** tasks that spent a lot without a yield; absent when the case has no database */
   spend?: { tasks: number; tokens: number; ms: number; items: SpendItem[] }
+  /** what share of the output reached a result that stood; absent when the user's marks or goals could not be read */
+  tokenEfficiency?: TokenEfficiency
   benchmarks: BenchmarkFile | null
   judge: JudgeStatusSnapshot
   dbStats: ReportDbStats | null

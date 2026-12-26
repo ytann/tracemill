@@ -18,6 +18,8 @@ import { ImportAgyCommand } from './commands/import-agy-command'
 import { ImportRecentCommand } from './commands/import-recent-command'
 import { AgyHookCommand, type AgyHookDeps } from './commands/agy-hook-command'
 import { ConfigCommand } from './commands/config-command'
+import { FilmCommand } from './commands/film-command'
+import { FILM_DEPS } from './commands/film-deps'
 import { FixCommand } from './commands/fix-command'
 import { HandCheckCommand } from './commands/handcheck-command'
 import { LabCommand } from './commands/lab-command'
@@ -28,6 +30,7 @@ import { RecoverCommand } from './commands/recover-command'
 import { SamplesCommand } from './commands/samples-command'
 import { ProveCommand } from './commands/prove-command'
 import { ProposalsCommand } from './commands/proposals-command'
+import { TokensCommand } from './commands/tokens-command'
 import { UndoCommand } from './commands/undo-command'
 import { ViewCommand } from './commands/view-command'
 import { spawn } from 'node:child_process'
@@ -46,6 +49,7 @@ import { SessionNames } from './session-names'
 import { Totals } from './totals'
 import { ConfigLoader } from '../hooks/process/config'
 import { EventStore } from '../hooks/process/event-store'
+import { NearWord } from './near-word'
 
 const USAGE = [
   'usage:',
@@ -58,6 +62,10 @@ const USAGE = [
   '  bun cli/main.ts facts <case> [--root <eventsRoot>] [--db <path>] [--out <file>] | facts --demo | facts --diff <a.json> <b.json>',
   '  bun cli/main.ts flags <case> [--root <eventsRoot>]',
   '  bun cli/main.ts gaps <case> [--root <eventsRoot>] [--json]',
+  '  bun cli/main.ts tokens <case> [--goal <name>] [--json] [--root <eventsRoot>]',
+  '  bun cli/main.ts tokens <case> --aside <task> | --keep <task> | --name "<goal>" --tasks <task,task> | --unname "<goal>"',
+  '  bun cli/main.ts film <case> [--about detours|mistakes|tokens] [--since <date>] [--until <date>] [--captions off] [--out <file.html>] [--video <file.mp4>] [--gif] [--root <eventsRoot>]',
+  '  bun cli/main.ts film <case> --init <story.json> | film --story <story.json> | film --demo',
   '  bun cli/main.ts guards <case> [--watch <id> | --on <id> | --off <id>] [--root <eventsRoot>] [--json]',
   '  bun cli/main.ts prove <case> <guard> --plan <plan.json> [--root <eventsRoot>]',
   '  bun cli/main.ts proposals <case> [--root <eventsRoot>]',
@@ -102,6 +110,8 @@ const HELP = [
   'Tracemill. The commands most people need:',
   '  bun cli/main.ts report <project>             make the report page',
   '  bun cli/main.ts gaps <project>               mistakes that keep coming back',
+  '  bun cli/main.ts tokens <project>             how much of the output reached a result that stood',
+  '  bun cli/main.ts film <project>               an animated story from your logs',
   '  bun cli/main.ts guards <project>             checks that fit those mistakes',
   '  bun cli/main.ts undo                         what you installed, and how to take it back',
   '  bun cli/main.ts backfill --recent 30         read past sessions again',
@@ -243,6 +253,8 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'facts') return FactsCommand.run(rest, viewerEnv(rest))
   if (command === 'flags') return FlagsCommand.run(rest, viewerEnv(rest))
   if (command === 'gaps') return GapsCommand.run(rest, viewerEnv(rest))
+  if (command === 'tokens') return TokensCommand.run(rest, viewerEnv(rest))
+  if (command === 'film') return FilmCommand.run(rest, viewerEnv(rest), FILM_DEPS)
   if (command === 'guards') return GuardsCommand.run(rest, viewerEnv(rest))
   if (command === 'prove') return ProveCommand.run(rest, viewerEnv(rest))
   if (command === 'proposals') return ProposalsCommand.run(rest, viewerEnv(rest))
@@ -272,6 +284,11 @@ async function main(argv: string[]): Promise<number> {
   if (command === undefined || command === 'help' || command === '--help' || command === '-h') {
     console.log(rest[0] === 'all' ? USAGE : HELP)
     return command === undefined ? 2 : 0
+  }
+  const near = NearWord.of(command, [...new Set([...USAGE.matchAll(/cli\/main\.ts ([a-z][a-z-]*)/g)].map((m) => m[1]!))])
+  if (near !== null) {
+    console.error(`unknown command: ${command}. Did you mean ${near}?`)
+    return 2
   }
   return fail(`unknown command: ${command}`)
 }

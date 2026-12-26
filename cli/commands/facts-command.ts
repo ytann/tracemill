@@ -3,6 +3,7 @@ import { join } from 'node:path'
 
 import { AppliedFile } from '../applied-file'
 import { DemoHistory } from '../demo/demo-history'
+import { DemoOffTopic } from '../demo/demo-off-topic'
 import type { FactSet } from '../report/facts/fact'
 import { FactsDiff } from '../report/facts/facts-diff'
 import { FactsFile } from '../report/facts/facts-file'
@@ -80,7 +81,7 @@ export class FactsCommand {
   }
 
   private static demoInput(env: CliEnv): ReportBuildInput {
-    const demo = DemoHistory.build()
+    const demo = DemoOffTopic.add(DemoHistory.build())
     return {
       caseName: demo.caseName, periodLabel: 'last 30 days', dbPath: '', events: demo.events, config: demo.config, dismissed: [],
       sessionNames: demo.sessionNames, sessionBranches: demo.sessionBranches, generatedAt: ReportDate.of(demo.events, () => env.now()),

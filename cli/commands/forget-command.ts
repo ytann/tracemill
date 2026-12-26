@@ -6,6 +6,7 @@ import { join, resolve, sep } from 'node:path'
 import { FileTaskMarkStore } from '../judge/file-task-mark-store'
 import { JudgeText } from '../judge/judge-text'
 import { NodeFileStore } from '../node-file-store'
+import { TokenGoalStore } from '../tokens/token-goal-store'
 import { CaseEraser } from '../trajectory/case-eraser'
 import { CliArgs } from './cli-args'
 import type { CliEnv } from './cli-env'
@@ -20,6 +21,8 @@ export interface ForgetPlan {
   keptMarks: number
   /** files with the user's marks on whole tasks that keep text of this project */
   taskMarks: { path: string; marks: number | null }[]
+  /** what the user said about this project's goals for the token figure; it goes with the project */
+  tokenGoals: string | null
   backups: string[]
   settings: string[]
 }
@@ -105,6 +108,7 @@ export class ForgetCommand {
       reports,
       keptMarks: fileMarks + dbMarks,
       taskMarks: await ForgetCommand.taskMarks(env.pipelineDir, caseName, folderName),
+      tokenGoals: [TokenGoalStore.pathFor(env.pipelineDir, caseName)].find((p) => existsSync(p)) ?? null,
       backups,
       settings: [join(env.pipelineDir, 'guards', `${folderName}.json`), join(env.pipelineDir, 'proofs', `${folderName}.jsonl`)].filter((p) => existsSync(p)),
     }
@@ -150,6 +154,15 @@ export class ForgetCommand {
       await rm(reportPath, { recursive: true, force: true }).catch(() => undefined)
     }
 
+    if (plan.tokenGoals !== null) {
+      try {
+        await rm(plan.tokenGoals, { force: true })
+      } catch (e) {
+        env.err(`the logs were deleted, but ${plan.tokenGoals} was not; delete it by hand: ${e instanceof Error ? e.message : String(e)}`)
+        return 1
+      }
+    }
+
     // the pending session-start line, and what agy's rules noted: the notes hold file paths
     await rm(join(env.pipelineDir, 'notices', `${folderName}.json`), { force: true }).catch(() => undefined)
     await rm(join(env.pipelineDir, 'agy-guard', folderName), { recursive: true, force: true }).catch(() => undefined)
@@ -167,6 +180,7 @@ export class ForgetCommand {
     env.out(plan.reports.length === 0
       ? 'reports: none'
       : `reports: ${plan.reports.join(', ')}`)
+    if (plan.tokenGoals !== null) env.out(`goals you named and tasks you left out: ${plan.tokenGoals}`)
     env.out(`kept: ${plan.keptMarks} marked steps (yours, reused across projects)`)
     for (const f of plan.taskMarks) {
       env.out(f.marks === null

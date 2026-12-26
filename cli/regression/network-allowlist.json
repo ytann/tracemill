@@ -138,5 +138,25 @@
     "file": "hooks/process/settings/judge-presets.ts",
     "pattern": "https://api.deepseek.com/v1",
     "reason": "Opt-in hosted judge preset; sends data only after --confirm-send-data"
+  },
+  {
+    "file": "cli/film/film-chrome.ts",
+    "pattern": "private readonly socket: WebSocket",
+    "reason": "film --video only: type of the socket to the headless Chrome this process started; no call"
+  },
+  {
+    "file": "cli/film/film-chrome.ts",
+    "pattern": "fetch(`http://127.0.0.1:${port}/json/list`",
+    "reason": "film --video only: asks the headless Chrome this process started for its page; literal loopback host, port from its own profile, redirects refused"
+  },
+  {
+    "file": "cli/film/film-chrome.ts",
+    "pattern": "Promise<WebSocket>",
+    "reason": "film --video only: return type; no call"
+  },
+  {
+    "file": "cli/film/film-chrome.ts",
+    "pattern": "new WebSocket(FilmChrome.own(address, port))",
+    "reason": "film --video only: DevTools socket to that same Chrome; FilmChrome.own() refuses any address that is not ws://127.0.0.1 on the port it wrote"
   }
 ]

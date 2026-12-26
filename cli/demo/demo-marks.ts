@@ -1,7 +1,13 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
 import { ProjectTaskJobs, type TaskRef } from '../judge/project-task-jobs'
 import { TASK_MARK_TARGET, type TaskMark } from '../judge/task-mark'
 import type { TaskMarkStore } from '../judge/task-mark-store'
 import type { TaskVerdict } from '../judge/task-judge-input'
+import type { Demo } from './demo-data'
+import { DemoDatabase } from './demo-database'
 
 /** 30 made-up marks on the demo's own tasks: what a user would have said. Read from the demo database, never written to a file, never from a real user. */
 export class DemoMarks implements Pick<TaskMarkStore, 'load'> {
@@ -11,6 +17,17 @@ export class DemoMarks implements Pick<TaskMarkStore, 'load'> {
   private static readonly OVERRULED = 7
 
   constructor(private readonly dbPath: string, private readonly caseName: string) {}
+
+  /** the same marks for a report that has no database of its own */
+  static async without(demo: Demo): Promise<Pick<TaskMarkStore, 'load'>> {
+    const dir = mkdtempSync(join(tmpdir(), 'tm-demo-marks-'))
+    try {
+      const marks = await new DemoMarks(await DemoDatabase.build(dir, demo), demo.caseName).load()
+      return { load: async () => marks }
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
+  }
 
   async load(): Promise<TaskMark[]> {
     const jobs = DemoMarks.jobs(this.dbPath)
