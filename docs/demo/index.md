@@ -1,7 +1,7 @@
 # Process report: demo-shop
 
-Period: all history · Generated: 2026-12-15 · 1513 events · 20 sessions · 110 tasks · Demo data
-Database: 1513 steps, 110 tasks, 20 sessions
+Period: all history · Generated: 2026-12-15 · 1515 events · 20 sessions · 111 tasks · Demo data
+Database: 1515 steps, 111 tasks, 20 sessions
 
 ## Project summary
 
@@ -13,7 +13,7 @@ Database: 1513 steps, 110 tasks, 20 sessions
 - Who decided whether a task was done: your marks 30, the logs 79, the judge 1, not settled 0 (of 110 tasks). Tasks not settled are left out of Success
 - The judge on whole tasks: 110 tasks answered; 28 of 30 right on tasks you marked, 79% to 98% right at 95% confidence: passed, so it decides where neither you nor the logs do
 - Confidence: normal (20 or more finished tasks)
-- Tasks scored: 110 of 110 in this project. A task counts when it ended in a commit or passing tests, or took at least 3 steps
+- Tasks scored: 110 of 111 in this project. A task counts when it ended in a commit or passing tests, or took at least 3 steps
 - Usual score (the middle one of your sessions here): 87 (+3)
 - Curve: default-1
 
@@ -45,8 +45,8 @@ On 4 tasks the judge says otherwise than your mark or the logs. This never chang
 
 The same step ran 3 times or more in one task and failed at least twice. Each failed run counts once, here or under a pattern higher in this list. The test loop on Work counts every test run after a failure instead.
 
-- Count: 47 in 12 sessions (in 16 of 110 tasks)
-- Lost time: 8m 37s · Tokens: not measured
+- Count: 47 in 12 sessions (in 16 of 111 tasks)
+- Lost time: 8m 37s · Tokens: 3,680
 - Why chain (rule template):
   1. 47 failed runs came from a step that kept failing in its task.
   2. A step that keeps failing usually fails the same way until the approach changes.
@@ -66,7 +66,7 @@ The same step ran 3 times or more in one task and failed at least twice. Each fa
 
 The work went back to a stage it had already been in before the next commit. A new piece of work after a commit starting the stages again is not rework.
 
-- Count: 125 in 19 sessions (in 48 of 110 tasks)
+- Count: 125 in 19 sessions (in 48 of 111 tasks)
 - Lost time: 2m 5s · Tokens: not measured
 - Why chain (rule template):
   1. The run went back to an earlier stage 125 times.
@@ -87,8 +87,8 @@ The work went back to a stage it had already been in before the next commit. A n
 
 After the conversation was compacted or a helper agent reported back, a failed call, a correction or files read again came within 5 calls.
 
-- Count: 4 in 1 session (in 3 of 110 tasks)
-- Lost time: 25s · Tokens: not measured
+- Count: 4 in 1 session (in 3 of 111 tasks)
+- Lost time: 25s · Tokens: 200
 - Why chain (rule template):
   1. Within a few steps after a reset, the work hit trouble, 4 times.
   2. A reset drops detail the model had: which files were changed, which branch it was on, what the last test said.
@@ -108,8 +108,8 @@ After the conversation was compacted or a helper agent reported back, a failed c
 
 An edit to a file is followed within 3 steps by a failed check, and then by another edit of the same file within 3 steps.
 
-- Count: 3 in 3 sessions (in 3 of 110 tasks)
-- Lost time: 9s · Tokens: not measured
+- Count: 3 in 3 sessions (in 3 of 111 tasks)
+- Lost time: 9s · Tokens: 1,800
 - Why chain (rule template):
   1. An edit to page.tsx left the file in a state the language could not read.
   2. The next check failed, so 3 steps were spent on one slip.
@@ -131,7 +131,7 @@ An edit to a file is followed within 3 steps by a failed check, and then by anot
 
 A tool call failed and returned an error, so its friction record has the kind tool_error.
 
-- Count: 2 in 2 sessions (in 2 of 110 tasks)
+- Count: 2 in 2 sessions (in 2 of 111 tasks)
 - Lost time: 6s · Tokens: not measured
 - Why chain (rule template):
   1. The call to Bash (psql) failed.
@@ -151,7 +151,7 @@ A tool call failed and returned an error, so its friction record has the kind to
 
 A tool call was denied, so its friction record has the kind permission_denial.
 
-- Count: 1 in 1 session (in 1 of 110 tasks)
+- Count: 1 in 1 session (in 1 of 111 tasks)
 - Lost time: 4s · Tokens: not measured
 - Why chain (rule template):
   1. The call to Bash (curl) was denied.
@@ -170,7 +170,7 @@ A tool call was denied, so its friction record has the kind permission_denial.
 
 A hook blocked the call, so its friction record has the kind hook_block.
 
-- Count: 1 in 1 session (in 1 of 110 tasks)
+- Count: 1 in 1 session (in 1 of 111 tasks)
 - Lost time: 3s · Tokens: not measured
 - Why chain (rule template):
   1. A hook blocked the call to Bash (git).
@@ -188,21 +188,21 @@ A hook blocked the call, so its friction record has the kind hook_block.
 
 | Rank | File | Confidence | Touches | Sessions | Trouble | Trouble/Touch | Tokens |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | `src/cart/total.ts` | Reliable | 23 | 6 | 15 | 0.65 | 0 |
-| 2 | `src/search/query.ts` | Reliable | 12 | 1 | 6 | 0.50 | 0 |
-| 3 | `src/orders/detail.tsx` | Reliable | 10 | 2 | 5 | 0.50 | 0 |
-| 4 | `src/server/session.ts` | Reliable | 10 | 2 | 5 | 0.50 | 0 |
-| 5 | `src/server/cache.ts` | Reliable | 10 | 1 | 4 | 0.40 | 0 |
-| 6 | `src/shipping/rates.ts` | Reliable | 13 | 1 | 5 | 0.38 | 0 |
-| 7 | `src/search/list.tsx` | Reliable | 17 | 4 | 6 | 0.35 | 0 |
-| 8 | `src/email/queue.ts` | Reliable | 7 | 2 | 2 | 0.29 | 0 |
-| 9 | `src/notify/send.ts` | Reliable | 8 | 1 | 2 | 0.25 | 0 |
-| 10 | `src/orders/list.tsx` | Reliable | 8 | 1 | 2 | 0.25 | 0 |
-| 11 | `src/routes.ts` | Reliable | 19 | 8 | 4 | 0.21 | 0 |
-| 12 | `src/server/api.ts` | Reliable | 25 | 9 | 5 | 0.20 | 0 |
-| 13 | `src/cart/page.tsx` | Reliable | 15 | 4 | 3 | 0.20 | 0 |
-| 14 | `src/server/pay.ts` | Reliable | 26 | 8 | 5 | 0.19 | 0 |
-| 15 | `src/gifts/card.ts` | Reliable | 7 | 1 | 1 | 0.14 | 0 |
+| 1 | `src/cart/total.ts` | Reliable | 23 | 6 | 15 | 0.65 | 8,370 |
+| 2 | `src/search/query.ts` | Reliable | 12 | 1 | 6 | 0.50 | 5,580 |
+| 3 | `src/orders/detail.tsx` | Reliable | 10 | 2 | 5 | 0.50 | 4,380 |
+| 4 | `src/server/session.ts` | Reliable | 10 | 2 | 5 | 0.50 | 3,300 |
+| 5 | `src/server/cache.ts` | Reliable | 10 | 1 | 4 | 0.40 | 4,380 |
+| 6 | `src/shipping/rates.ts` | Reliable | 13 | 1 | 5 | 0.38 | 5,640 |
+| 7 | `src/search/list.tsx` | Reliable | 17 | 4 | 6 | 0.35 | 5,880 |
+| 8 | `src/email/queue.ts` | Reliable | 7 | 2 | 2 | 0.29 | 2,580 |
+| 9 | `src/notify/send.ts` | Reliable | 8 | 1 | 2 | 0.25 | 3,180 |
+| 10 | `src/orders/list.tsx` | Reliable | 8 | 1 | 2 | 0.25 | 3,180 |
+| 11 | `src/routes.ts` | Reliable | 19 | 8 | 4 | 0.21 | 5,400 |
+| 12 | `src/server/api.ts` | Reliable | 25 | 9 | 5 | 0.20 | 7,950 |
+| 13 | `src/cart/page.tsx` | Reliable | 15 | 4 | 3 | 0.20 | 5,430 |
+| 14 | `src/server/pay.ts` | Reliable | 26 | 8 | 5 | 0.19 | 9,180 |
+| 15 | `src/gifts/card.ts` | Reliable | 7 | 1 | 1 | 0.14 | 2,580 |
 
 ## Sessions
 
@@ -214,7 +214,7 @@ A hook blocked the call, so its friction record has the kind hook_block.
 | `demo-4` | Webhook retries and API | fix/webhooks | 49 | 4 | 1 | 2 | 74 (B) |
 | `demo-5` | Discount coupons and tax | feature/coupons | 52 | 4 | 0 | 2 | 93 (A) |
 | `demo-6` | Release 1.0 and deploy | main | 34 | 4 | 0 | 0 | 98 (B) |
-| `demo-a` | Product list and search | feature/search | 106 | 6 | 0 | 8 | 81 (C) |
+| `demo-a` | Product list and search | feature/search | 108 | 7 | 0 | 8 | 81 (C) |
 | `demo-b` | Sign-in and accounts | feature/accounts | 76 | 6 | 0 | 3 | 91 (A) |
 | `demo-c` | Order history | feature/orders | 102 | 6 | 0 | 9 | 73 (C) |
 | `demo-d` | Email receipts | feature/email | 65 | 6 | 0 | 2 | 92 (A) |
@@ -233,7 +233,7 @@ A hook blocked the call, so its friction record has the kind hook_block.
 
 | Week | Events | Tasks | Corrections | Score |
 | --- | ---: | ---: | ---: | --- |
-| 2026-11-16 | 349 | 24 | 0 | 83 (B) |
+| 2026-11-16 | 351 | 25 | 0 | 83 (B) |
 | 2026-11-23 | 342 | 24 | 0 | 90 (B) |
 | 2026-11-30 | 397 | 28 | 2 | 86 (A) |
 | 2026-12-07 | 306 | 24 | 1 | 88 (A) |
@@ -243,13 +243,13 @@ A hook blocked the call, so its friction record has the kind hook_block.
 
 Audit: 27 of 27 blocks backed by evidence.
 
-- `/demo/events/demo-shop/demo-n.jsonl@33729`
-- `/demo/events/demo-shop/demo-n.jsonl@31298`
-- `/demo/events/demo-shop/demo-n.jsonl@28867`
-- `/demo/events/demo-shop/demo-4.jsonl@7322`
-- `/demo/events/demo-shop/demo-4.jsonl@4909`
-- `/demo/events/demo-shop/demo-l.jsonl@20026`
-- `/demo/events/demo-shop/demo-l.jsonl@17607`
-- `/demo/events/demo-shop/demo-l.jsonl@15188`
-- `/demo/events/demo-shop/demo-2.jsonl@16291`
-- `/demo/events/demo-shop/demo-k.jsonl@9688`
+- `/demo/events/demo-shop/demo-n.jsonl@33766`
+- `/demo/events/demo-shop/demo-n.jsonl@31332`
+- `/demo/events/demo-shop/demo-n.jsonl@28898`
+- `/demo/events/demo-shop/demo-4.jsonl@7329`
+- `/demo/events/demo-shop/demo-4.jsonl@4914`
+- `/demo/events/demo-shop/demo-l.jsonl@20049`
+- `/demo/events/demo-shop/demo-l.jsonl@17627`
+- `/demo/events/demo-shop/demo-l.jsonl@15205`
+- `/demo/events/demo-shop/demo-2.jsonl@16309`
+- `/demo/events/demo-shop/demo-k.jsonl@9700`

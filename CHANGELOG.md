@@ -2,6 +2,15 @@
 
 All notable changes to Tracemill are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.1-beta.1
+
+- **`film` turns your logs into an animated story.** `film <project>` shows where work went off and came back, how long that took and what it cost in tokens. `--about mistakes` and `--about tokens` tell other stories. `--init` writes the story to a file you can edit, and `--story` plays any story file, so it can be about something other than logs. The page has a Save video button; `--video` saves it from the terminal and needs Chrome and ffmpeg. See [docs/film.md](docs/film.md).
+- A film can show quotes from your prompts. The command says how many there are, and `--captions off` takes them out, in a saved story too.
+- Detours are found from corrections you typed, in English and in common words only. Others are missed, so the real number can be higher.
+- **Token efficiency: how much of what the model wrote reached a result that stood.** It has its own part under Score in the report, and `tokens <project>` prints it for the project and each goal. Off-topic talk is left out, and you can put a task back or leave one out. It is a range when the log cannot settle everything, and "not measured" when the log has no token counts. No model is asked. See [docs/token-efficiency.md](docs/token-efficiency.md).
+- Token efficiency does not change your score.
+- Projects recorded by older versions can show a wide range, because their logs hold few commits and test counts. The page and the command name the `backfill` command that reads them again.
+
 ## 1.0.0-beta.5
 
 - README: getting started is now a sketch of the four steps and a short film of one run.
