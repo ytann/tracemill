@@ -32,7 +32,7 @@ const STEP_COLUMNS = [
   'id', 'case_name', 'session_id', 'task_id', 'ts', 'stage', 'event_type', 'tool',
   'cmd_head', 'cmd_sub', 'outcome', 'tokens_in', 'tokens_out', 'cache_read', 'cache_write',
   'duration_ms', 'actor_kind', 'agent_type', 'model', 'friction_kind', 'failure_mode_id',
-  'commit_sha', 'src_file', 'src_offset', ...SignalColumns.NAMES,
+  'commit_sha', 'src_file', 'src_offset', 'call_hash', ...SignalColumns.NAMES,
 ]
 /** columns that keep their first value (outcome has its own rule) */
 const KEEP_FIRST = new Set(['id', 'ts', 'src_file', 'src_offset', 'outcome'])
@@ -115,7 +115,7 @@ export class SqliteTrajectoryStore implements TrajectoryStore {
       // new steps: the stored tasks of these sessions are out of date until they are written again
       for (const id of new Set(rows.map((r) => r.session_id))) stale.run(id)
       for (const row of rows) {
-        const values = { ...row, ...SignalColumns.valuesOf(row) } as Record<string, unknown>
+        const values = { ...row, call_hash: row.call_hash ?? '', ...SignalColumns.valuesOf(row) } as Record<string, unknown>
         insert.run(Object.fromEntries(STEP_COLUMNS.map((c) => [`@${c}`, values[c]])) as Record<string, string | number>)
         for (const c of row.signals?.content ?? []) insertContent.run(row.id, c.kind, c.text)
         for (const path of row.files.slice(0, MAX_FILES)) insertFile.run(row.id, path)

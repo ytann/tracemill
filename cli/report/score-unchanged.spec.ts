@@ -39,11 +39,12 @@ const everything = (): boolean => true
 const noCommits = (e: ProcessEvent): boolean => e.event_type !== 'commit'
 const noResults = (e: ProcessEvent): boolean => e.event_type !== 'commit' && e.command_head !== 'pytest'
 // worked out with the scorer of 1.0.0-beta.1, before marks and the judge could settle a task. One case was corrected on purpose afterwards:
-// with commits not recorded, beta.1 gave 0 to a task that ended on passing tests (composite 58.3, success 0), against its own rule
+// with commits not recorded, beta.1 gave 0 to a task that ended on passing tests (composite 58.3, success 0), against its own rule.
+// 1.0.1-beta.2 (curve default-2) moved the reliability part: the demo's steps hold no hash of their arguments, so no step counts as a repeat
 const BEFORE: [string, (e: ProcessEvent) => boolean, ReturnType<typeof ScoreNumbers.of>][] = [
-  ['the demo', everything, { composite: 89.7, success: [0.9357798165137615, 96.9, 109], digest: 'dfc49e6a43c32a8a', results: 276 }],
-  ['commits not recorded', noCommits, { composite: 79, success: [100 / 105, 98.2, 105], digest: '7477b89ab5507f1f', results: 270 }],
-  ['no commits and no tests recorded', noResults, { composite: 48.1, success: [null, null, 0], digest: '5ce19ee3825cba08', results: 133 }],
+  ['the demo', everything, { composite: 89.8, success: [0.9357798165137615, 96.9, 109], digest: 'c3c7e7ce4045e298', results: 276 }],
+  ['commits not recorded', noCommits, { composite: 79, success: [100 / 105, 98.2, 105], digest: '5d3ce02b62fc066f', results: 270 }],
+  ['no commits and no tests recorded', noResults, { composite: 54.4, success: [null, null, 0], digest: '5006d0f34b96d615', results: 133 }],
 ]
 
 for (const [name, keep, before] of BEFORE) {

@@ -38,6 +38,7 @@ One event per step, appended to `~/.claude/pipeline/events/<project>/<session>.j
 
 - tool name and the first two words of a shell command (`pytest`, `git commit`); the second only when it is a plain subcommand
 - file paths, at most 10 per event
+- a short hash of the step's arguments, so that a repeated call can be told from a different one. The arguments are not kept. Secrets of a known shape are taken out before the hash is made; someone who can read the log could still test a guess of the whole call against it
 - outcome, token counts, cache hits, response delay, duration and timestamp
 - for a failed step, one word for the reason from a fixed list (for example `file_not_read`), never the error text
 - agent type, model, task name and the git branch

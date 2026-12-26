@@ -22,17 +22,17 @@ function seed(): void {
   // sa/T-1 steps: 3 identical bash (2 repeats, one failed repeat), loop + rework, permission, decision, revert, tests
   const t = MON + 1000
   m.step({ id: 'a1', session: 'sa', task: 'T-1', ts: t + 1, event: 'user_prompt', tool: '' })
-  m.step({ id: 'a2', session: 'sa', task: 'T-1', ts: t + 2, tool: 'Bash', head: 'ls', files: ['/x', '/y'] })
-  m.step({ id: 'a3', session: 'sa', task: 'T-1', ts: t + 3, tool: 'Bash', head: 'ls', files: ['/y', '/x'], mode: 'loop' })
-  m.step({ id: 'a4', session: 'sa', task: 'T-1', ts: t + 4, tool: 'Bash', head: 'ls', files: ['/x', '/y'], outcome: 'fail', mode: 'rework' })
-  m.step({ id: 'a5', session: 'sa', task: 'T-1', ts: t + 5, tool: 'Bash', head: 'ls', files: ['/x', '/y'], outcome: 'fail', perm: 'allow' })
+  m.step({ id: 'a2', session: 'sa', task: 'T-1', ts: t + 2, tool: 'Bash', head: 'ls', hash: 'ls', files: ['/x', '/y'] })
+  m.step({ id: 'a3', session: 'sa', task: 'T-1', ts: t + 3, tool: 'Bash', head: 'ls', hash: 'ls', files: ['/y', '/x'], mode: 'loop' })
+  m.step({ id: 'a4', session: 'sa', task: 'T-1', ts: t + 4, tool: 'Bash', head: 'ls', hash: 'ls', files: ['/x', '/y'], outcome: 'fail', mode: 'rework' })
+  m.step({ id: 'a5', session: 'sa', task: 'T-1', ts: t + 5, tool: 'Bash', head: 'ls', hash: 'ls', files: ['/x', '/y'], outcome: 'fail', perm: 'allow' })
   m.step({ id: 'a6', session: 'sa', task: 'T-1', ts: t + 6, event: 'decision', tool: '', mode: 'tool_error' })
   m.step({ id: 'a7', session: 'sa', task: 'T-1', ts: t + 7, tool: 'Bash', head: 'git', sub: 'revert' })
   m.step({ id: 'a8', session: 'sa', task: 'T-1', ts: t + 8, tool: 'Bash', head: 'git', sub: 'restore' })
   m.step({ id: 'a9', session: 'sa', task: 'T-1', ts: t + 9, tool: 'Bash', head: 'bun', sub: 'test', outcome: 'ok', passed: 3, failed: 2 }) // counts win over ok
   m.step({ id: 'a10', session: 'sa', task: 'T-1', ts: t + 10, tool: 'Bash', head: 'git', sub: 'status' })
-  // sa/T-2: test run by outcome only
-  m.step({ id: 'b1', session: 'sa', task: 'T-2', ts: MON + 7000, tool: 'Bash', head: 'bun', sub: 'test', outcome: 'ok' })
+  // sa/T-2: a counted pass
+  m.step({ id: 'b1', session: 'sa', task: 'T-2', ts: MON + 7000, tool: 'Bash', head: 'bun', sub: 'test', outcome: 'ok', passed: 3 })
   // sb/T-1: unknown test outcome is skipped, no prompt in session sb
   m.step({ id: 'c1', session: 'sb', task: 'T-1', ts: NEXT_MON - 5, tool: 'Bash', head: 'pytest', outcome: 'unknown' })
 }
@@ -47,7 +47,7 @@ test('TaskFacts fields match the rows and steps', () => {
     permissionPrompts: 1, questions: 1, reverts: 2, unfocusedSteps: 2, signalsRecorded: true, lastStepId: 'a10',
     finalTests: 'fail', // tests_failed > 0 wins over outcome ok
   })
-  // a2 starts, a3 same as a2 (sorted paths) is repeated, a4 same but failed -> not repeated, a5 same as a4 but failed -> not repeated
+  // a2 starts, a3 the same call as a2 is repeated, a4 same but failed -> not repeated, a5 same as a4 but failed -> not repeated
   expect(t.repeatedSteps).toBe(1)
   expect(t.evidence).toEqual({ failed: ['a4', 'a5'], repeated: ['a3'], unfocused: ['a3', 'a4'], prompts: ['a1'], permission: ['a5'], reverts: ['a7', 'a8'] })
   const t2 = s.tasksInScope({ kind: 'session', id: 'sa' }).find((x) => x.taskId === 'sa/T-2')!

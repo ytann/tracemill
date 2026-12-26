@@ -1,4 +1,5 @@
 import type { ActivityMapper } from '../../hooks/process/activity-map'
+import { TestResult } from '../../hooks/process/analysis/test-result'
 import type { ProcessEvent } from '../../hooks/process/event'
 
 const EDITS = new Set(['Edit', 'MultiEdit', 'Write', 'NotebookEdit'])
@@ -60,17 +61,9 @@ export class StepKind {
     return e.event_type === 'tool_call' && e.command_head === 'git' && e.command_sub === sub && e.outcome.status !== 'fail'
   }
 
-  /**
-   * 'pass' or 'fail' when the step ran tests and the log says how they went, else null. An "ok" without a count is not a pass:
-   * the output of a test run is often cut by another command, which ends well whatever the tests did.
-   */
+  /** 'pass' or 'fail' when the step ran tests and the log says how they went, else null */
   testResult(e: ProcessEvent): 'pass' | 'fail' | null {
-    if (e.event_type !== 'tool_call') return null
-    const passed = e.outcome.tests_passed ?? e.test_report?.passed ?? 0
-    const failed = e.outcome.tests_failed ?? e.test_report?.failed ?? 0
-    if (failed > 0) return 'fail'
-    if (passed > 0) return e.outcome.status === 'fail' ? 'fail' : 'pass'
-    return this.isTestRun(e) && e.outcome.status === 'fail' ? 'fail' : null
+    return e.event_type === 'tool_call' ? TestResult.of(e, this.isTestRun(e)) : null
   }
 
   private isTestRun(e: ProcessEvent): boolean {

@@ -59,7 +59,7 @@ test('25 finished tasks: composite, grade, default curve for the grade, own curv
     expect(store.find(scope, res.mode)).toEqual(res)
   }
   const proj = store.find({ kind: 'project', id: 'p1' }, 'build')!
-  expect(proj.curveVersion).toBe('default-1')
+  expect(proj.curveVersion).toBe('default-2')
   expect(proj.vsUsual).toEqual(r.run({ kind: 'project', id: 'p1' }).vsUsual)
   expect(proj.vsUsual!.finishedTasks).toBe(25)
   // your own curve is kept, with its anchor rows
@@ -72,7 +72,7 @@ test('12 finished tasks: early estimate on the default curve', () => {
   fill(12)
   const res = runner().run({ kind: 'project', id: 'p1' })
   expect(res.earlyEstimate).toBe(true)
-  expect(res.curveVersion).toBe('default-1')
+  expect(res.curveVersion).toBe('default-2')
   expect(res.notes.some((n) => n.startsWith('Early estimate'))).toBe(true)
 })
 

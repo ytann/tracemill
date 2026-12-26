@@ -1,3 +1,4 @@
+import { CallHash } from './call-hash'
 import { CommitExtractor } from './commit-extractor'
 import { DecisionExtractor } from './decision-extractor'
 import { ErrorKinds } from './error-kind'
@@ -296,7 +297,7 @@ export class TranscriptReader {
         agent_id: AGENT_ID.exec(text)?.[1] ?? '',
       })
     } else {
-      out.push(main)
+      out.push({ ...main, call_hash: CallHash.of(p.name, input) })
     }
     if (result?.isError) {
       const kind = FrictionClassifier.classify(true, text)

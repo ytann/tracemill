@@ -59,7 +59,7 @@ describe('FinishedTasks.count: finished means a commit or a passing test after t
     const evs = [
       ev({ id: 'a-1', ts: 1_000, task_id: 'a', raw_tool: 'Bash', command_head: 'pytest', outcome: { status: 'fail' } }),
       ev({ id: 'a-2', ts: 1_100, task_id: 'a', raw_tool: 'Edit' }),
-      ev({ id: 'a-3', ts: 1_200, task_id: 'a', raw_tool: 'Bash', command_head: 'pytest', outcome: { status: 'ok' } }),
+      ev({ id: 'a-3', ts: 1_200, task_id: 'a', raw_tool: 'Bash', command_head: 'pytest', outcome: { status: 'ok', tests_passed: 1, tests_failed: 0 } }),
     ]
     expect(FinishedTasks.count(evs)).toBe(1)
   })

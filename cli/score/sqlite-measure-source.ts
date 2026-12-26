@@ -1,6 +1,8 @@
 import { Database } from 'bun:sqlite'
 
+import { TestResult } from '../../hooks/process/analysis/test-result'
 import { TestStep } from '../trajectory/test-step'
+import { CopiedTasks } from './copied-tasks'
 import type { MeasureContext } from './measure-context'
 import type { MeasureSource } from './measure-source'
 import { RepeatedSteps } from './repeated-steps'
@@ -23,9 +25,9 @@ interface TaskRow {
 }
 interface AggRow { session_id: string; task_id: string; unfocused: number; perm: number; questions: number; reverts: number; last_id: string }
 interface ProjectRow { project: string; commits: number; results: number }
-interface TestRow { session_id: string; task_id: string; tests_passed: number; tests_failed: number; outcome: string }
+interface TestRow { session_id: string; task_id: string; tests_passed: number; tests_failed: number; outcome: string; is_run: number }
 interface EvRow { id: string; session_id: string; task_id: string; event_type: string; outcome: string; failure_mode_id: string; perm_answer: string; tool: string; cmd_head: string; cmd_sub: string }
-interface SeqRow { id: string; session_id: string; task_id: string; tool: string; cmd_head: string; cmd_sub: string; outcome: string; files: string | null }
+interface SeqRow { id: string; session_id: string; task_id: string; tool: string; outcome: string; hash: string }
 
 const MODES: Record<string, TaskMode> = {
   'Build features': 'build', 'Fix bugs': 'fix', Research: 'research', 'Set up and ops': 'ops',
@@ -35,6 +37,9 @@ const MODES: Record<string, TaskMode> = {
 /** TaskFacts read from the trajectory database, read-only; bound parameters only */
 export class SqliteMeasureSource implements MeasureSource {
   private readonly db: Database
+  /** false for a file from before the steps kept a hash of their arguments */
+  private readonly hashed: boolean
+  private copies: Set<string> | null = null
   private pooled: TaskFacts[] | null = null
   private middle: MeasureContext | null = null
   private byProject: Map<string, ProjectRow> | null = null
@@ -46,6 +51,7 @@ export class SqliteMeasureSource implements MeasureSource {
       this.db.close()
       throw new Error('database needs migration: run migrate')
     }
+    this.hashed = v >= 12
   }
 
   close(): void {
@@ -54,12 +60,12 @@ export class SqliteMeasureSource implements MeasureSource {
 
   tasksInScope(scope: Scope): TaskFacts[] {
     const where = this.scopeWhere(scope)
-    return where === null ? [] : this.load(where.sql, where.params, true)
+    return where === null ? [] : this.load(where.sql, where.params, true, scope.kind === 'project' || scope.kind === 'week')
   }
 
   /** the pooled list is read once per source; a source is short-lived */
   finishedTasks(mode?: TaskMode): TaskFacts[] {
-    this.pooled ??= this.load('t.finished = 1', [], false)
+    this.pooled ??= this.load('t.finished = 1', [], false, true)
     return mode ? this.pooled.filter((t) => t.mode === mode) : this.pooled
   }
 
@@ -72,11 +78,12 @@ export class SqliteMeasureSource implements MeasureSource {
     return this.middle
   }
 
-  /** per project, over the whole project (not only the scope): commits and test results recorded. It reads every step, so once per source */
+  /** per project, over the whole project (not only the scope): commits and counted test results recorded. A failed run without a count is not enough:
+      where the log can show a failure and never a success, a share of successes would always be 0. It reads every step, so once per source */
   private recorded(): Map<string, ProjectRow> {
     this.byProject ??= new Map((this.db.query(
       `SELECT p.case_name AS project, MAX(p.event_type = 'commit') AS commits,
-        MAX(p.event_type = 'commit' OR p.tests_passed + p.tests_failed > 0 OR (${TestStep.SQL} AND p.outcome <> 'unknown')) AS results
+        MAX(p.event_type = 'commit' OR p.tests_passed + p.tests_failed > 0) AS results
        FROM step p GROUP BY p.case_name`,
     ).all() as ProjectRow[]).map((r) => [r.project, r]))
     return this.byProject
@@ -96,13 +103,15 @@ export class SqliteMeasureSource implements MeasureSource {
     return { sql: 'COALESCE(NULLIF(t.ended, 0), t.started) >= ? AND COALESCE(NULLIF(t.ended, 0), t.started) < ?', params: [start, start + WEEK_MS] }
   }
 
-  private load(where: string, params: (string | number)[], withEvidence: boolean): TaskFacts[] {
-    const rows = this.db.query(
+  /** `once`: several sessions are counted together, so tasks copied into a resumed session count once */
+  private load(where: string, params: (string | number)[], withEvidence: boolean, once: boolean): TaskFacts[] {
+    if (once) this.copies ??= CopiedTasks.of(this.db)
+    const rows = (this.db.query(
       `SELECT t.id, t.session_id, t.task_id, t.case_name AS project, t.type_tag, t.mode, t.outcome, t.started, t.ended, t.finished, t.step_count, t.failed_steps,
         t.tokens_in, t.tokens_out, t.active_ms, t.corrections,
         t.session_id IN (SELECT p.session_id FROM step p WHERE p.event_type = 'user_prompt') AS signals
        FROM task t WHERE ${where} ORDER BY t.started, t.id`,
-    ).all(...params) as TaskRow[]
+    ).all(...params) as TaskRow[]).filter((r) => !once || !this.copies!.has(CopiedTasks.key(r.session_id, r.task_id)))
     if (rows.length === 0) return []
 
     const inScope = `(step.session_id, step.task_id) IN (SELECT t.session_id, t.task_id FROM task t WHERE ${where})`
@@ -122,8 +131,8 @@ export class SqliteMeasureSource implements MeasureSource {
 
     const tests = new Map<string, TestRow>()
     for (const r of this.db.query(
-      `SELECT session_id, task_id, tests_passed, tests_failed, outcome, MAX(ts) AS last_ts
-       FROM step WHERE ${inScope} AND (tests_passed + tests_failed > 0 OR (${TestStep.SQL} AND outcome <> 'unknown'))
+      `SELECT session_id, task_id, tests_passed, tests_failed, outcome, ${TestStep.SQL} AS is_run, MAX(ts) AS last_ts
+       FROM step WHERE ${inScope} AND (tests_passed + tests_failed > 0 OR ${TestStep.SQL})
        GROUP BY session_id, task_id`,
     ).all(...params) as TestRow[]) tests.set(key(r.session_id, r.task_id), r)
 
@@ -150,16 +159,15 @@ export class SqliteMeasureSource implements MeasureSource {
       }
     }
 
-    // repeated: a tool_call identical to the previous tool_call of the task, and not failed
+    // repeated: see RepeatedSteps; steps without a hash cannot be compared
     const repeats = new RepeatedSteps()
     const seq = this.db.query(
-      `SELECT id, session_id, task_id, tool, cmd_head, cmd_sub, outcome,
-        (SELECT group_concat(path, char(31)) FROM (SELECT path FROM step_file WHERE step_id = step.id ORDER BY path)) AS files
+      `SELECT id, session_id, task_id, tool, outcome, ${this.hashed ? 'call_hash' : "''"} AS hash
        FROM step WHERE ${inScope} AND event_type = 'tool_call' ORDER BY session_id, task_id, ts, id`,
     )
     for (const r of seq.iterate(...params) as Iterable<SeqRow>) {
       const k = key(r.session_id, r.task_id)
-      if (repeats.next(k, RepeatedSteps.signature(r.tool, r.cmd_head, r.cmd_sub, r.files ?? ''), r.outcome === 'fail')) {
+      if (repeats.next(k, RepeatedSteps.key(r.tool, r.hash), r.outcome === 'fail')) {
         repeated.set(k, (repeated.get(k) ?? 0) + 1)
         if (withEvidence) {
           let e = evidence.get(k)
@@ -169,6 +177,7 @@ export class SqliteMeasureSource implements MeasureSource {
       }
     }
 
+    const result = (t: TestRow): 'pass' | 'fail' | null => TestResult.from(t.tests_passed, t.tests_failed, t.outcome, t.is_run === 1)
     return rows.map((r): TaskFacts => {
       const k = key(r.session_id, r.task_id)
       const a = agg.get(k)
@@ -179,7 +188,8 @@ export class SqliteMeasureSource implements MeasureSource {
         steps: r.step_count, failedSteps: r.failed_steps, repeatedSteps: repeated.get(k) ?? 0, unfocusedSteps: a?.unfocused ?? 0,
         tokens: r.tokens_in + r.tokens_out, durationMs: r.active_ms, corrections: r.corrections,
         permissionPrompts: a?.perm ?? 0, questions: a?.questions ?? 0, reverts: a?.reverts ?? 0,
-        finalTests: !tr ? 'none' : tr.tests_failed > 0 ? 'fail' : tr.tests_passed > 0 ? 'pass' : tr.outcome === 'fail' ? 'fail' : 'pass',
+        finalTests: !tr ? 'none' : result(tr) ?? 'none',
+        testsUnclear: tr !== undefined && tr.outcome === 'ok' && result(tr) === null,
         signalsRecorded: r.signals === 1, lastStepId: a?.last_id ?? '',
         resultsRecorded: recorded.get(r.project)?.results === 1, commitsRecorded: recorded.get(r.project)?.commits === 1,
         evidence: evidence.get(k) ?? empty(),

@@ -3,6 +3,7 @@ import { GraphView } from './graph-view'
 import type { ActivityMapper } from '../../../hooks/process/activity-map'
 import type { Flag } from '../../../hooks/process/analysis/flags'
 import { TaskTags } from '../../../hooks/process/analysis/task-tags'
+import { TestResult } from '../../../hooks/process/analysis/test-result'
 import type { ProcessEvent } from '../../../hooks/process/event'
 
 /** one thing that was done, as a reader would say it */
@@ -67,7 +68,7 @@ export class FindingContext {
   private step(e: ProcessEvent): Step {
     const group = e.event_type === 'tool_call' ? this.mapper.map(e).group : ''
     const verb = e.event_type === 'stage_move' ? `Moved to ${e.stage}` : EVENTS[e.event_type] ?? GROUPS[group] ?? GraphView.words(group || Format.step(e.event_type))
-    const outcome = e.outcome.status === 'fail' ? 'failed' : group === 'Run tests' && e.outcome.status === 'ok' ? 'passed' : ''
+    const outcome = e.outcome.status === 'fail' ? 'failed' : TestResult.of(e, group === 'Run tests') === 'pass' ? 'passed' : ''
     return { id: e.id, time: FindingContext.clock(e.ts), verb, detail: FindingContext.detail(e), outcome }
   }
 

@@ -4,6 +4,7 @@ import { FailureEcho } from '../../../../hooks/process/failure-echo'
 import { RepeatedSteps } from '../../../score/repeated-steps'
 import type { AxisId } from '../../../score/axis-id'
 import type { AxisScore } from '../../../score/score-result'
+import { SessionCopies } from '../../../tokens/session-copies'
 import type { FailureModeSummary, ReportData } from '../../report-data'
 import { SCORE_PAGE_WORDS as W } from '../words/score-words'
 
@@ -30,8 +31,11 @@ export class ScoreBehind {
   /** every mistake a call falls under, by id order, so the counts never depend on the order of the list */
   private readonly modesOfStep = new Map<string, FailureModeSummary[]>()
   private readonly calls: ProcessEvent[]
+  private readonly events: ProcessEvent[]
 
-  constructor(private readonly data: ReportData, private readonly events: ProcessEvent[]) {
+  constructor(private readonly data: ReportData, events: ProcessEvent[]) {
+    // as the score counts: a resumed session's copy of an older one once
+    this.events = SessionCopies.drop(events)
     for (const mode of [...data.failureModes].sort((a, b) => (a.id < b.id ? -1 : 1))) {
       for (const id of new Set((mode.stepIds ?? []).map(FailureEcho.callId))) {
         const list = this.modesOfStep.get(id)
@@ -39,7 +43,7 @@ export class ScoreBehind {
         else this.modesOfStep.set(id, [mode])
       }
     }
-    this.calls = events.filter((e) => e.event_type === 'tool_call').sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1))
+    this.calls = this.events.filter((e) => e.event_type === 'tool_call').sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1))
   }
 
   /** seen in 3 or more sessions, with a fix you can try now */
@@ -84,8 +88,7 @@ export class ScoreBehind {
     for (const [task, list] of byTask) {
       for (const e of [...list].sort((a, b) => a.ts - b.ts || (a.id < b.id ? -1 : 1))) {
         const failed = e.outcome.status === 'fail'
-        const signature = RepeatedSteps.signature(e.raw_tool, e.command_head, e.command_sub, [...new Set(e.file_paths)].sort().join('\u001f'))
-        const repeated = tracker.next(task, signature, failed)
+        const repeated = tracker.next(task, RepeatedSteps.key(e.raw_tool, e.call_hash), failed)
         if (failed || repeated) bad.push({ event: e, failed })
       }
     }

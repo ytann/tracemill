@@ -46,6 +46,7 @@ export interface ProcessEvent {
   hook_decision?: HookDecision     // on a tool_call whose verdict a hook decided
   mcp_server?: string              // on a tool_call whose raw_tool is mcp__<server>__<tool>
   error_kind?: ErrorKind           // on a failed tool_call: why it failed, one word; never the error text
+  call_hash?: string               // on a tool_call: CallHash of its tool and arguments; tells the same call from another, holds no text
   cache_hit?: boolean              // on the event that carries a message's tokens: cache_read > 0
   response_delay_ms?: number       // on user_prompt: ms since the model's last line
   interrupted?: true               // on user_prompt: the user interrupted the turn before this prompt
@@ -65,8 +66,10 @@ const PATHS_SHRUNK = 3
 const INTENT_SHRUNK = 80
 const OPTIONS_SHRUNK = 4
 const SKIPPED_PREFIX = new Set(['sudo', 'env', 'time'])
-const SIGNAL_KEYS = ['permission', 'hook_decision', 'mcp_server', 'error_kind', 'cache_hit', 'response_delay_ms', 'interrupted', 'request_word', 'git_branch', 'test_report', 'thinking_chars', 'thinking'] as const
+const SIGNAL_KEYS = ['permission', 'hook_decision', 'mcp_server', 'error_kind', 'call_hash', 'cache_hit', 'response_delay_ms', 'interrupted', 'request_word', 'git_branch', 'test_report', 'thinking_chars', 'thinking'] as const
 const NAME_MAX = 100
+/** the shape of CallHash; anything else could be text */
+const CALL_HASH = /^[0-9a-f]{16}$/
 /** the year 2100; a later time is a damaged line */
 const TS_MAX = 4102444800000
 
@@ -114,6 +117,7 @@ export class EventLine {
     }
     if (str(o.mcp_server)) out.mcp_server = parts(o.mcp_server)
     if (ERROR_KINDS.includes(o.error_kind as ErrorKind)) out.error_kind = o.error_kind as ErrorKind
+    if (str(o.call_hash) && CALL_HASH.test(o.call_hash)) out.call_hash = o.call_hash
     if (typeof o.cache_hit === 'boolean') out.cache_hit = o.cache_hit
     if (nat(o.response_delay_ms)) out.response_delay_ms = o.response_delay_ms
     if (o.interrupted === true) out.interrupted = true

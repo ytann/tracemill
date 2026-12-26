@@ -58,8 +58,8 @@ export class WasteFinder {
   }
 
   /**
-   * RepeatedSteps compares tool, command name and files. The log keeps no arguments, so on real logs most such pairs are different calls:
-   * here the model must also have described both the same way, and a click or a step that may have changed a file is never called a repeat.
+   * A log with a hash of each call's arguments can tell. An older one has only the tool, the command name and the files, and most such pairs are
+   * different calls: there the model must also have described both the same way, and a click or a step that may have changed a file is never called a repeat.
    */
   private repeated(at: number[]): Set<number> {
     const out = new Set<number>()
@@ -70,9 +70,10 @@ export class WasteFinder {
       if (e.event_type !== 'tool_call') continue
       const lane = WasteFinder.lane(e)
       const have = lanes.get(lane) ?? { steps: new RepeatedSteps(), intent: '', changes: -1 }
-      const signature = RepeatedSteps.signature(e.raw_tool, e.command_head, e.command_sub, [...e.file_paths].sort().join('\u001f'))
-      const same = have.steps.next(lane, signature, this.kinds.failed(e))
-      if (same && have.intent === e.intent && have.changes === changes && WasteFinder.told(e)) out.add(i)
+      const hashed = e.call_hash !== undefined
+      const key = hashed ? RepeatedSteps.key(e.raw_tool, e.call_hash) : RepeatedSteps.signature(e.raw_tool, e.command_head, e.command_sub, [...e.file_paths].sort().join('\u001f'))
+      const same = have.steps.next(lane, key, this.kinds.failed(e))
+      if (same && have.changes === changes && (hashed || (have.intent === e.intent && WasteFinder.told(e)))) out.add(i)
       if (StepKind.isEdit(e)) changes++
       lanes.set(lane, { steps: have.steps, intent: e.intent, changes })
     }

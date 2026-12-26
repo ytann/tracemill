@@ -9,6 +9,7 @@ import { ProblemClassifier, type ProblemClass } from './problem-classifier'
 import { ReworkFlag } from './rework-flag'
 import { TaskEndings, type Ending } from './task-endings'
 import { TaskTags } from './task-tags'
+import { TestResult } from './test-result'
 import { TraceBuilder } from './trace-builder'
 
 /** What one task was and how it went. */
@@ -114,13 +115,13 @@ export class TaskProfiler {
   }
 
   private static steps(events: ProcessEvent[], mapper: ActivityMapper, ending: Ending | undefined): number | null {
-    if (ending === 'corrected' || ending === 'failing') return null
+    if (ending === 'corrected' || ending === 'failing' || ending === 'none') return null
     let lastFailure = -1
     events.forEach((e, i) => {
       if (e.friction_kind === 'tool_error' || (e.event_type === 'tool_call' && e.outcome.status === 'fail')) lastFailure = i
     })
     const at = events.findIndex((e, i) => i > lastFailure && (e.event_type === 'commit'
-      || (e.event_type === 'tool_call' && e.outcome.status === 'ok' && mapper.map(e).group === 'Run tests')))
+      || (mapper.map(e).group === 'Run tests' && TestResult.of(e, true) === 'pass')))
     return at < 0 ? null : events.slice(0, at + 1).filter((e) => e.event_type === 'tool_call').length
   }
 

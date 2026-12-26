@@ -33,9 +33,11 @@ export interface TaskFacts {
   /** git revert or git restore steps */
   reverts: number
   finalTests: 'pass' | 'fail' | 'none'
+  /** the last test run ended ok but the log holds no count, so nobody can say whether the tests passed; absent means no */
+  testsUnclear?: boolean
   /** the task's session has at least one user_prompt step */
   signalsRecorded: boolean
-  /** the task's project has at least one commit step or test result, whole project */
+  /** the task's project has at least one commit step or counted test result, whole project */
   resultsRecorded?: boolean
   /** the task's project has at least one commit step, whole project */
   commitsRecorded?: boolean

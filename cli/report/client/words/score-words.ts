@@ -141,8 +141,8 @@ export const SCORE_WORDS = {
 
   /** what each area is computed from, in the words of its measure (cli/score/*-measure.ts) */
   measuredFrom: {
-    success: 'Success: the share of tasks that were done. Your own mark decides first, then the logs (a commit, or passing tests where commits are not recorded), then a judge that passed your test.',
-    reliability: 'Reliability: the share of steps that neither failed nor repeated a failing step.',
+    success: 'Success: the share of tasks that were done. Your own mark decides first, then the logs (a commit, or passing tests where commits are not recorded; a test run counts as passed only when the log holds a count of passed tests), then a judge that passed your test.',
+    reliability: 'Reliability: the share of steps that neither failed nor made the same call again. Logs from before 1.0.1-beta.2 cannot show a repeated call.',
     focus: 'Focus: the share of steps not in a repeated failing step or redone work.',
     efficiency: 'Efficiency: tokens and time per task against your usual; shown, but not counted in the score, because it compares you only with yourself.',
     autonomy: 'Autonomy: steps for each time you stepped in (a correction, a permission prompt or a question), all tasks pooled.',

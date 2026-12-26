@@ -41,6 +41,7 @@ export class StepMapper {
       commit_sha: e.commit_sha ?? '',
       src_file: srcFile,
       src_offset: srcOffset,
+      ...(e.call_hash ? { call_hash: e.call_hash } : {}),
       files: (e.file_paths ?? []).slice(0, FILES_MAX).map(text),
       ...(signals ? { signals } : {}),
     }

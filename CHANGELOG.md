@@ -2,6 +2,16 @@
 
 All notable changes to Tracemill are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.1-beta.2 (not released)
+
+**Your score can change with this version, in either direction.** Three things were counted wrongly. The curve is now `default-2`, so do not compare a score with one from `default-1`.
+
+- **A test run counts as passed only when the log holds a count of passed tests.** Before, `bun test | tail` counted as a pass whatever the tests did, because the shell line itself ended well. Such a run now leaves the task open: Success leaves it out instead of guessing. Where more tasks are left open this way than could be decided, Success is "not measured": failures would show and successes would not.
+- **A repeated step is now the same call with the same arguments.** Before, two different scripts run one after the other looked the same and lowered Reliability. The recorder now keeps a short hash of each call's arguments, never their text, with secrets of a known shape taken out first. Older logs have no hash, so no step counts as a repeat there; `backfill` reads the transcripts again and adds it. Clicks and other calls to MCP servers are never counted as repeats.
+- **A resumed session counts once.** Claude Code copies the old session into the new one, and both were counted. The score of a project or a week now keeps the copy that went on longer. The score of a single session is not affected.
+- Token efficiency uses the hash too, where the log has it.
+- The database moves to version 12 by itself. Logs are not changed.
+
 ## 1.0.1-beta.1
 
 - **`film` turns your logs into an animated story.** `film <project>` shows where work went off and came back, how long that took and what it cost in tokens. `--about mistakes` and `--about tokens` tell other stories. `--init` writes the story to a file you can edit, and `--story` plays any story file, so it can be about something other than logs. The page has a Save video button; `--video` saves it from the terminal and needs Chrome and ffmpeg. See [docs/film.md](docs/film.md).

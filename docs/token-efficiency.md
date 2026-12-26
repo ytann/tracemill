@@ -83,7 +83,7 @@ Shares are rounded each on its own, so a list can add up to 99% or 101%.
 - An answer that was used without a file or a change right after it, such as a test report that you acted on a task later. It stays "no trace to a result".
 - Whether a shell command changed the files it names. `cat` and `sed` count as reading unless the call wrote 400 tokens or more; other commands that name files and do more than look count as changing them.
 - What a shell command wrote. Work done through the shell can have "no trace to a result", and a file written again through the shell is not noticed. A shell command that ends with an error counts as failed, even when part of it worked.
-- Your prompts past their first 200 characters, and the arguments of calls. Two reads of different parts of one file can look like a repeat.
+- Your prompts past their first 200 characters, and the arguments of calls. Logs since 1.0.1-beta.2 hold a short hash of the arguments, so a repeated call is exact there; in older logs two reads of different parts of one file can look like a repeat.
 - Work on another project in the same session, when it touched files. Leave it out with `--aside`.
 - Whether the work was needed in that length. A long way to a good result counts as reached.
 - Results you accepted without saying so, and commits made outside the session.

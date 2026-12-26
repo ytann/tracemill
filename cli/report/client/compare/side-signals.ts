@@ -1,5 +1,6 @@
 import type { ProcessEvent } from '../../../../hooks/process/event'
 import { TaskTags } from '../../../../hooks/process/analysis/task-tags'
+import { TestResult } from '../../../../hooks/process/analysis/test-result'
 import { TestStep } from '../../../trajectory/test-step'
 
 export interface Signals {
@@ -23,21 +24,14 @@ export class SideSignals {
       if (e.permission) prompts++
       if (e.event_type === 'decision') questions++
       if (e.raw_tool === 'Bash' && e.command_head === 'git' && (e.command_sub === 'revert' || e.command_sub === 'restore')) reverts++
-      const failed = SideSignals.testFailed(e)
-      if (failed !== null) failing.set(TaskTags.key(e), failed)
+      const isRun = e.event_type === 'tool_call' && TestStep.isTest(e.command_head, e.command_sub)
+      const result = TestResult.of(e, isRun)
+      // the last run decides; one without a count leaves the task open
+      if (isRun || result !== null) failing.set(TaskTags.key(e), result === 'fail')
     }
     return {
       stepIns: corrections + prompts + questions,
       qualitySignals: corrections + reverts + [...failing.values()].filter(Boolean).length,
     }
-  }
-
-  /** null when the event is no test result */
-  private static testFailed(e: ProcessEvent): boolean | null {
-    const passed = e.outcome.tests_passed ?? 0
-    const failed = e.outcome.tests_failed ?? 0
-    if (passed + failed > 0) return failed > 0
-    if (!TestStep.isTest(e.command_head, e.command_sub) || e.outcome.status === 'unknown') return null
-    return e.outcome.status === 'fail'
   }
 }
