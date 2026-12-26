@@ -97,6 +97,10 @@ bun cli/main.ts report [<case>] [--root <eventsRoot>] [--db <path>] [--out <file
 bun cli/main.ts demo [--out <file>]                                                      # build report from made-up data
 bun cli/main.ts flags <case> [--root <eventsRoot>]                                       # list findings
 bun cli/main.ts gaps <case> [--root <eventsRoot>] [--json]                                # repeated mistakes, repeated work, what goes with failed tasks
+bun cli/main.ts tokens <case> [--goal <name>] [--json] [--root <eventsRoot>]                # how much of the output reached a result that stood, for the project and each goal
+bun cli/main.ts tokens <case> --aside <task> | --keep <task> | --name "<goal>" --tasks <task,task> | --unname "<goal>"  # leave a task out as off topic, put it back, name a goal, or take the name back
+bun cli/main.ts film <case> [--about detours|mistakes|tokens] [--since <date>] [--until <date>] [--captions off] [--out <file.html>] [--video <file.mp4>] [--gif] [--root <eventsRoot>]  # an animated story from your logs
+bun cli/main.ts film <case> --init <story.json> | film --story <story.json> | film --demo  # write the story to edit it, play a story file, or a film from made-up data
 bun cli/main.ts guards <case> [--watch <id> | --on <id> | --off <id>] [--root <eventsRoot>] [--json]   # guards that would have fitted a case, tried on past sessions; switch one
 bun cli/main.ts proposals <case> [--root <eventsRoot>]                                   # list drafted rule proposals
 bun cli/main.ts proposals applied <id> --on <date> [--case <case>]                       # record a proposal applied by hand

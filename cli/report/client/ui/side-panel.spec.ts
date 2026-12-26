@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test'
 
 import { DemoData } from '../../../demo/demo-data'
+import { Dom } from '../../../viewer/client/dom'
 import { FakeDocument, FakeNode } from '../../../viewer/fixtures/fake-dom'
 import type { ReportData } from '../../report-data'
 import type { PageRegistry } from '../page-registry'
@@ -372,5 +373,32 @@ describe('SidePanel', () => {
     expect(REPORT_STYLE).toContain(SIDE_PANEL_STYLE)
     expect(SIDE_PANEL_STYLE).toContain('width: min(520px, 92vw)')
     expect(SIDE_PANEL_STYLE).toContain('border-left: 1px solid var(--hairline)')
+  })
+
+  test('Tab stays in the open panel: round at both ends, in from the page, and free once it is closed', () => {
+    start('#overview')
+    const press = (shiftKey = false): boolean => {
+      let stopped = false
+      ;(win().onkeydown as unknown as (e: object) => void)({ key: 'Tab', shiftKey, preventDefault: () => { stopped = true } })
+      return stopped
+    }
+    expect(press()).toBe(false)
+    const link = document.createElement('a')
+    link.setAttribute('href', '#work')
+    const hidden = document.createElement('button')
+    hidden.setAttribute('hidden', '')
+    SidePanel.open('x', 'X', Dom.el('div', {}, Dom.el('button', { type: 'button' }, 'one'), link, hidden))
+    const close = control('close-side-panel')
+    expect(press(true)).toBe(true)
+    expect(focused).toBe(link as unknown as FakeNode)
+    expect(press()).toBe(true)
+    expect(focused).toBe(close)
+    // inside, the browser moves on by itself
+    expect(press()).toBe(false)
+    ;(trigger('method') as unknown as { focus(): void }).focus()
+    expect(press()).toBe(true)
+    expect(focused).toBe(close)
+    win().onkeydown({ key: 'Escape' })
+    expect(press()).toBe(false)
   })
 })

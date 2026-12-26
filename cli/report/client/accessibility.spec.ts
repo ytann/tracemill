@@ -36,6 +36,7 @@ const ROUTES: Array<{ label: string; hash: string; tab: string; section: string 
   { label: 'compare:setups', hash: '#compare/setups', tab: 'compare', section: 'setups' },
   { label: 'compare:runs', hash: '#compare/runs', tab: 'compare', section: 'runs' },
   { label: 'score:judge', hash: '#score/judge', tab: 'score', section: 'judge' },
+  { label: 'score:tokens', hash: '#score/tokens', tab: 'score', section: 'tokens' },
   { label: 'settings:thresholds', hash: '#settings/thresholds', tab: 'settings', section: 'thresholds' },
   { label: 'settings:privacy', hash: '#settings/privacy', tab: 'settings', section: 'privacy' },
   { label: 'settings:access', hash: '#settings/access', tab: 'settings', section: 'access' },

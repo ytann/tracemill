@@ -17,6 +17,7 @@ import { ScorePage } from './score-page'
 import { SettingsAccessPage } from './settings-access-page'
 import { SettingsPrivacyPage } from './settings-privacy-page'
 import { SettingsThresholdsPage } from './settings-thresholds-page'
+import { TokenEfficiencyPage } from './tokens/token-efficiency-page'
 import { WorkEventDetailPage } from './work-event-detail-page'
 import { WorkFlowPage } from './work-flow-page'
 import { WorkHelpersPage } from './work-helpers-page'
@@ -43,6 +44,7 @@ export class DefaultPages implements PageRegistry {
       .register('overview', 'main', OverviewPage.render)
       .register('score', 'score', ScorePage.render)
       .register('score', 'judge', JudgePage.render)
+      .register('score', 'tokens', TokenEfficiencyPage.render)
       .register('score', 'benchmarks', ScoreBenchmarksPage.render)
       .register('work', 'flow', WorkFlowPage.render)
       .register('work', 'step', WorkFlowPage.render)

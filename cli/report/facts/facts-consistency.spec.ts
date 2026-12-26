@@ -20,7 +20,7 @@ const g = globalThis as { document?: unknown; location?: unknown; localStorage?:
 let saved: [unknown, unknown, unknown, unknown]
 
 const ROUTES = [
-  '#overview', '#score/score', '#score/benchmarks', '#score/score?more=method', '#work/flow', '#work/tasks', '#work/paths', '#work/helpers', '#work/cost',
+  '#overview', '#score/score', '#score/benchmarks', '#score/tokens', '#score/score?more=method', '#work/flow', '#work/tasks', '#work/paths', '#work/helpers', '#work/cost',
   '#problems/mistakes', '#problems/evidence', '#problems/evidence?tag=rules', '#problems/files',
   '#compare/setups', '#compare/runs',
   '#problems/growth', '#overview?more=method', '#settings/judge', '#settings/thresholds', '#settings/privacy', '#settings/access',

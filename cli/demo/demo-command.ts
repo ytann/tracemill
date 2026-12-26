@@ -13,6 +13,7 @@ import { ReportFile } from '../viewer/report-file'
 import { DemoDatabase } from './demo-database'
 import { DemoHistory } from './demo-history'
 import { DemoMarks } from './demo-marks'
+import { DemoOffTopic } from './demo-off-topic'
 import { DemoJudge } from './demo-judge'
 
 const USAGE = 'usage: demo [--out <file>]'
@@ -29,7 +30,7 @@ export class DemoCommand {
       env.err(`demo does not know ${wrong}. ${USAGE}`)
       return 2
     }
-    const demo = DemoHistory.build()
+    const demo = DemoOffTopic.add(DemoHistory.build())
     const path = new CliArgs(args).flag('--out') ?? `${env.pipelineDir}/viewer/${demo.caseName}.html`
     const tmpDir = mkdtempSync(join(tmpdir(), 'tm-demo-'))
 

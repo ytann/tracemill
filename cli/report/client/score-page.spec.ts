@@ -401,7 +401,8 @@ describe('ScorePage: the link to the judge', () => {
     expect(link(JudgeFixture.data('passed')).textContent).toBe('Judge: Claude Haiku ›')
     expect(link(JudgeFixture.data('passed')).attributes.href).toBe('#score/judge')
     const box = cls(renderAt('#score', JudgeFixture.data('off')), 'tm-score-links')[0]!
-    expect(box.children.map((n) => n.textContent)).toEqual(['How this is worked out ›', 'Judge: off ›'])
+    expect(box.children.map((n) => n.textContent)).toEqual(['How this is worked out ›', 'Judge: off ›', 'Token efficiency ›'])
+    expect(all(box, (n) => n.nodeName === 'a')[1]!.attributes.href).toBe('#score/tokens')
   })
 
   test('another judge is named by the report', () => {

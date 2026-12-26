@@ -58,6 +58,11 @@ export class DemoSession {
     return this
   }
 
+  /** an answer in words only */
+  answer(text: string, output: number): this {
+    return this.add({ event_type: 'model_turn', intent: text, tokens: { input: 40, output, cache_read: 30_000, cache_write: 1_200 } }, 14_000)
+  }
+
   tests(status: 'ok' | 'fail', passed: number, failed: number): this {
     return this.tool('Bash', { command_head: 'pytest', intent: 'Run the tests', outcome: { status, tests_passed: passed, tests_failed: failed } }, 11_000)
   }
