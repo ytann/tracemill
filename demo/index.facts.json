@@ -3,16 +3,16 @@
     {
       "base": "allTasks",
       "id": "tasks.all",
-      "n": 110,
+      "n": 111,
       "rule": "distinct-task-keys",
       "template": "count",
       "unit": "count",
-      "value": 110
+      "value": 111
     },
     {
       "base": "finishedTasks",
       "id": "tasks.finished",
-      "n": 110,
+      "n": 111,
       "rule": "verified-end",
       "template": "count",
       "unit": "count",
@@ -30,7 +30,7 @@
     {
       "base": "allTasks",
       "id": "tasks.committed",
-      "n": 110,
+      "n": 111,
       "rule": "task-endings-committed",
       "template": "count",
       "unit": "count",
@@ -75,16 +75,16 @@
     {
       "base": "outputTokens",
       "id": "tokens.output",
-      "n": 1513,
+      "n": 1515,
       "rule": "sum-output-tokens",
       "template": "tokens",
       "unit": "tokens",
-      "value": 360300
+      "value": 362900
     },
     {
       "base": "agentStepTime",
       "id": "time.loopShare",
-      "n": 793,
+      "n": 794,
       "rule": "flow-loop-band-share",
       "template": "percent",
       "unit": "percent",
@@ -93,7 +93,7 @@
     {
       "base": "agentStepTime",
       "id": "time.testsShare",
-      "n": 793,
+      "n": 794,
       "rule": "flow-tests-share",
       "template": "percent",
       "unit": "percent",
@@ -102,7 +102,7 @@
     {
       "base": "allTime",
       "id": "time.thinkingShare",
-      "n": 1513,
+      "n": 1515,
       "rule": "cost-thinking-share",
       "template": "percent",
       "unit": "percent",
@@ -111,7 +111,7 @@
     {
       "base": "allTime",
       "id": "time.waitingShare",
-      "n": 1513,
+      "n": 1515,
       "rule": "cost-waiting-share",
       "template": "percent",
       "unit": "percent",
@@ -210,14 +210,14 @@
   ],
   "schema": "tracemill.facts",
   "stamp": {
-    "eventCount": 1513,
-    "eventsHash": "52c06cd5a55d5d57fef4e0b854040682a7ca64479eb73afb72b3e4dac94cf23f",
+    "eventCount": 1515,
+    "eventsHash": "83f01d42067bac752a605c401963875a17e4b03095211e8e91dac5881d439aa1",
     "reportDate": 1797327533800,
     "versions": {
       "rubric": 3,
       "rules": 2,
       "schema": 1,
-      "tool": "1.0.0-beta.4"
+      "tool": "1.0.1-beta.1"
     }
   },
   "version": 1
