@@ -2,7 +2,7 @@
 
 All notable changes to Tracemill are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 1.0.1-beta.2 (not released)
+## 1.0.1-beta.2
 
 **Your score can change with this version, in either direction.** Three things were counted wrongly. The curve is now `default-2`, so do not compare a score with one from `default-1`.
 
