@@ -41,10 +41,12 @@ const noResults = (e: ProcessEvent): boolean => e.event_type !== 'commit' && e.c
 // worked out with the scorer of 1.0.0-beta.1, before marks and the judge could settle a task. One case was corrected on purpose afterwards:
 // with commits not recorded, beta.1 gave 0 to a task that ended on passing tests (composite 58.3, success 0), against its own rule.
 // 1.0.1-beta.2 (curve default-2) moved the reliability part: the demo's steps hold no hash of their arguments, so no step counts as a repeat
+// the digest leaves the letter out since 1.0.1-beta.2; these three are what 96fc87a, before the letter could be held back, gives with the same digest.
+// `held`: scores with a number and no letter, as most work rests on a commit alone or Success was not measured
 const BEFORE: [string, (e: ProcessEvent) => boolean, ReturnType<typeof ScoreNumbers.of>][] = [
-  ['the demo', everything, { composite: 89.8, success: [0.9357798165137615, 96.9, 109], digest: 'c3c7e7ce4045e298', results: 276 }],
-  ['commits not recorded', noCommits, { composite: 79, success: [100 / 105, 98.2, 105], digest: '5d3ce02b62fc066f', results: 270 }],
-  ['no commits and no tests recorded', noResults, { composite: 54.4, success: [null, null, 0], digest: '5006d0f34b96d615', results: 133 }],
+  ['the demo', everything, { composite: 89.8, success: [0.9357798165137615, 96.9, 109], digest: '55225cbc139105cf', results: 276, held: 8 }],
+  ['commits not recorded', noCommits, { composite: 79, success: [100 / 105, 98.2, 105], digest: '4a19128036550bb7', results: 270, held: 4 }],
+  ['no commits and no tests recorded', noResults, { composite: 54.4, success: [null, null, 0], digest: 'ee0ae1d2ce2679d8', results: 133, held: 97 }],
 ]
 
 for (const [name, keep, before] of BEFORE) {

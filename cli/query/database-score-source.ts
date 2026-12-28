@@ -39,6 +39,9 @@ export class DatabaseScoreSource implements ScoreSource {
       if (results.some((r) => r.judgeId === '')) notices.push('the AI-judged parts are left out: no judge is set up for queries')
       if (this.settler.marksError !== null) notices.push(`your own marks on tasks could not be read, so success is left out: ${this.settler.marksError}`)
       for (const n of new Set(results.flatMap((r) => r.notes.filter((x) => /^(Early estimate|Small sample)/.test(x))))) notices.push(n)
+      const held = results.filter((r) => r.gradeHeld !== undefined)
+      if (results.length === 1) notices.push(...results[0]!.notes.filter((n) => n.startsWith('No grade:')))
+      else if (held.length > 0) notices.push(`${held.length} of ${results.length} have a score and no grade: nothing shows that their work was right, or most of it rests on a commit alone. Ask for one of them to see which.`)
       return { rows: results.map((r) => DatabaseScoreSource.row(db, r)), total: ids.length, notices }
     } finally {
       source.close()

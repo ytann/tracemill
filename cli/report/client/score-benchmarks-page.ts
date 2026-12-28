@@ -74,7 +74,7 @@ export class ScoreBenchmarksPage {
   private static buildSummaryRow(ctx: PageContext): HTMLElement {
     const score = ctx.data.score
     const harnessLine = score && score.composite !== null
-      ? `Score ${Math.round(score.composite)}, grade ${score.grade ?? '—'}. What your setup adds or loses.`
+      ? `Score ${Math.round(score.composite)}, ${score.grade ? `grade ${score.grade}` : 'no grade'}. What your setup adds or loses.`
       : 'Not enough data yet.'
     const taskCount = score?.counts.finishedTotal ?? 0
 

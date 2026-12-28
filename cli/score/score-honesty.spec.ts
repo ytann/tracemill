@@ -9,10 +9,14 @@ import { PromptTagger } from '../../hooks/process/prompt-tagger'
 import { TranscriptReader } from '../../hooks/process/transcript-reader'
 import { StepMapper } from '../trajectory/step-mapper'
 import { MeasureDb } from './measure-db.fixture'
+import { DefaultCurve } from './default-curve'
+import { OwnHistoryCurve } from './own-history-curve'
+import { ScoreEngine } from './score-engine'
 import { SqliteMeasureSource } from './sqlite-measure-source'
 import { SuccessMeasure } from './success-measure'
 import type { TaskFacts } from './task-facts'
 import { task } from './task-facts.fixture'
+import { TaskSettler } from './task-settler'
 
 let m: MeasureDb
 let open: SqliteMeasureSource[] = []
@@ -145,5 +149,75 @@ describe('a resumed session is counted once', () => {
     m.task({ session: 'x', task: 'T-1' })
     m.step({ id: 'x:other', session: 'x', task: 'T-1', ts: 1 })
     expect(ids(project)).toContain('x/T-1')
+  })
+})
+
+describe('no grade when most finished tasks rest on a commit alone', () => {
+  const ctx = { medianTokensPerTask: null, medianMsPerTask: null }
+  const engine = new ScoreEngine()
+  const scoreWith = (tasks: TaskFacts[], settler: TaskSettler = TaskSettler.logsOnly(), own = false) => {
+    const success = new SuccessMeasure(settler).measure(tasks, ctx)
+    const curve = own
+      ? new OwnHistoryCurve('all', { success: [0, 0.5, 1], reliability: [0, 0.5, 1], focus: [0, 0.5, 1], efficiency: [0, 0.5, 1], autonomy: [0, 0.5, 1], quality: [0, 0.5, 1] }, 30)
+      : new DefaultCurve()
+    return engine.score({
+      scope: { kind: 'project', id: 'demo' }, mode: 'build', axes: [success],
+      tasksInScope: tasks.filter((t) => t.finished).length, finishedTotal: 25, curve, now: 123,
+    })
+  }
+
+  test('3 commit-only tasks give composite not null, grade null, gradeHeld and note present', () => {
+    const tasks = [task({ finalTests: 'none' }), task({ finalTests: 'none' }), task({ finalTests: 'fail' })]
+    const r = scoreWith(tasks)
+    expect(r.composite).not.toBeNull()
+    expect(r.grade).toBeNull()
+    expect(r.gradeHeld).toBe('unconfirmed')
+    expect(r.notes).toContain('No grade: 3 of 3 tasks that could be judged ended in a commit that no test, mark or check confirmed. A commit shows the work was saved, not that it was right.')
+  })
+
+  test('2 commit-only + 2 with passing tests keep the grade (tie)', () => {
+    const tasks = [
+      task({ finalTests: 'none' }), task({ finalTests: 'none' }),
+      task({ finalTests: 'pass' }), task({ finalTests: 'pass' }),
+    ]
+    const r = scoreWith(tasks)
+    expect(r.composite).not.toBeNull()
+    expect(r.grade).not.toBeNull()
+    expect(r.gradeHeld).toBeUndefined()
+    expect(r.notes.some((n) => n.startsWith('No grade:'))).toBe(false)
+  })
+
+  test('a user mark on the task confirms it', () => {
+    const tasks = [task({ taskId: 'a', finalTests: 'none' }), task({ taskId: 'b', finalTests: 'none' })]
+    const settler = TaskSettler.with({
+      verdictFor: (id) => ({ mark: id === 'a' ? 'done' : null, judge: null, evidenceStepId: null, judgeStanding: 'untested' }),
+    }, null)
+    const r = scoreWith(tasks, settler)
+    expect(r.grade).not.toBeNull()
+    expect(r.gradeHeld).toBeUndefined()
+  })
+
+  test('not-done tasks count as confirmed, and own-curve scores follow the same rule', () => {
+    const mixed = [task({ finalTests: 'none' }), task({ finalTests: 'none', outcome: 'failing' })]
+    expect(scoreWith(mixed).grade).not.toBeNull()
+    const allCommitOnly = [task({ finalTests: 'none' }), task({ finalTests: 'none' }), task({ finalTests: 'none' })]
+    const own = scoreWith(allCommitOnly, TaskSettler.logsOnly(), true)
+    expect(own.composite).not.toBeNull()
+    expect(own.grade).toBeNull()
+    expect(own.gradeHeld).toBe('unconfirmed')
+  })
+
+  test('Success not measured: a number and no letter, with the reason', () => {
+    const m = new SuccessMeasure().measure([], ctx)
+    expect(m.confirmation).toBeUndefined()
+    const r = engine.score({
+      scope: { kind: 'project', id: 'demo' }, mode: 'build',
+      axes: [m, { axis: 'focus', raw: 0.95, n: 25, trust: 'counted', evidenceRefs: [], enough: true, judgeId: null }],
+      tasksInScope: 5, finishedTotal: 25, curve: new DefaultCurve(), now: 123,
+    })
+    expect(r.composite).not.toBeNull()
+    expect(r.grade).toBeNull()
+    expect(r.gradeHeld).toBe('success-not-measured')
+    expect(r.notes.some((n) => n.startsWith('No grade: nothing in the log shows'))).toBe(true)
   })
 })

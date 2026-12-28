@@ -19,7 +19,7 @@ export const OVERVIEW_V1_WORDS = {
     score(usual: number | null, early: boolean, tasks: number | null, heldBy: string | null, whole = false): string {
       return ['score out of 100', whole ? 'for the whole project' : '', usual === null ? '' : `usual ${usual}`, early ? 'early estimate' : '', tasks === null ? '' : `from ${tasks} ${tasks === 1 ? 'task' : 'tasks'} only`, heldBy === null ? '' : `grade held back by ${heldBy}`].filter(Boolean).join(', ')
     },
-    scoreHint: 'How well your agent works, from six parts, out of 100.',
+    scoreHint: 'How the work was done, not whether the result is right. From six parts, out of 100.',
     usualHint: 'The middle of your per-session scores in this project.',
     lost: 'lost to repeated mistakes',
     lostNewest: (steps: number): string => `lost to repeated mistakes, in the newest ${steps.toLocaleString('en-US')} steps`,

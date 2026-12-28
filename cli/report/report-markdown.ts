@@ -10,6 +10,11 @@ const CELL = (s: string): string => s.replace(/\|/g, '\\|').replace(/\r?\n/g, ' 
 
 /** Renders a ReportData snapshot as redacted Markdown with session, project, and weekly sections. */
 export class ReportMarkdown {
+  private static whyNoGrade(notes: string[]): string {
+    const why = notes.find((n) => n.startsWith('No grade: '))
+    return why === undefined ? '' : `. ${why.slice('No grade: '.length).replace(/^./, (c) => c.toUpperCase())}`
+  }
+
   static build(data: ReportData): string {
     const out: string[] = []
     const sessions = new Set(data.events.map((e) => e.session_id))
@@ -42,7 +47,8 @@ export class ReportMarkdown {
         ...(s.smallSample ? ['small sample'] : []),
       ].join(', ')
       out.push(`- Score: **${rounded}**`)
-      out.push(`- Grade: ${s.grade ?? '—'}`)
+      out.push(`- Grade: ${s.grade ?? 'no grade'}${s.grade === null ? ReportMarkdown.whyNoGrade(s.notes) : ''}`)
+      out.push('- The score says how the work was done, not whether the result is right.')
       out.push(`- Mode: ${s.mode}`)
       out.push(`- Judge: ${data.judge.activeLabel || data.judge.active}${data.judge.answers && data.judge.answers.yes + data.judge.answers.no + data.judge.answers.unsure > 0 ? '' : ', has not checked any steps yet'}`)
       if (data.judge.answers) { const x = data.judge.answers; out.push(`- Steps judged: ${x.yes + x.no + x.unsure} (${x.yes} yes, ${x.no} no, ${x.unsure} unsure)${data.judge.notice ? '. ' + data.judge.notice : ''}`) }
@@ -158,7 +164,7 @@ export class ReportMarkdown {
         const corrections = evs.filter((e) => e.event_type === 'user_prompt' && e.prompt_tag === 'correction').length
         const failed = evs.filter((e) => e.event_type === 'tool_call' && e.outcome?.status === 'fail').length
         const sc = data.scoresByScope.session[id]
-        const scoreCell = sc && sc.composite !== null ? `${Math.round(sc.composite)} (${sc.grade ?? '—'})` : '—'
+        const scoreCell = sc && sc.composite !== null ? `${Math.round(sc.composite)} (${sc.grade ?? 'no grade'})` : '—'
         out.push(`| \`${CELL(id)}\` | ${title} | ${branch} | ${evs.length} | ${sTasks} | ${corrections} | ${failed} | ${scoreCell} |`)
       }
     }
@@ -182,7 +188,7 @@ export class ReportMarkdown {
         const wTasks = new Set(evs.map((e) => TaskTags.key(e))).size
         const corrections = evs.filter((e) => e.event_type === 'user_prompt' && e.prompt_tag === 'correction').length
         const sc = data.scoresByScope.week[wk]
-        const scoreCell = sc && sc.composite !== null ? `${Math.round(sc.composite)} (${sc.grade ?? '—'})` : '—'
+        const scoreCell = sc && sc.composite !== null ? `${Math.round(sc.composite)} (${sc.grade ?? 'no grade'})` : '—'
         out.push(`| ${wk} | ${evs.length} | ${wTasks} | ${corrections} | ${scoreCell} |`)
       }
     }

@@ -1,6 +1,7 @@
 import type { AxisId } from './axis-id'
 import type { SettledTasks } from './settled-tasks'
 import type { Trust } from './trust'
+import type { Confirmation } from './work-confirmation'
 
 export interface AxisMeasureResult {
   axis: AxisId
@@ -19,4 +20,6 @@ export interface AxisMeasureResult {
   missingReason?: string
   /** success only: who decided its tasks; absent when nothing but the logs was asked */
   settled?: SettledTasks
+  /** success only: how many settled tasks were confirmed versus commit-only; set only when measured */
+  confirmation?: Confirmation
 }

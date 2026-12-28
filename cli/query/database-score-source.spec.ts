@@ -65,3 +65,12 @@ test('Q-01: with no judge the notice says the AI-judged parts are left out; noth
 test('an unknown project gives no rows', () => {
   expect(new DatabaseScoreSource(() => NOW).scores(d.db, { limit: 50, project: "x' OR '1'='1" })).toMatchObject({ rows: [], total: 0 })
 })
+
+test('a score without a grade says why: in full for one, as a count for several', () => {
+  const one = new DatabaseScoreSource(() => NOW).scores(d.db, { limit: 50, scope: 'project', project: 'alpha' })
+  const held = direct('project', 'alpha')
+  expect(held.gradeHeld).toBeDefined()
+  expect(one.notices).toContain(held.notes.find((n) => n.startsWith('No grade:'))!)
+  const all = new DatabaseScoreSource(() => NOW).scores(d.db, { limit: 50, scope: 'project' })
+  expect(all.notices.filter((n) => n.includes('no grade'))).toHaveLength(1)
+})

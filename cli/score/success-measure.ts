@@ -5,6 +5,7 @@ import type { SettledTasks } from './settled-tasks'
 import type { TaskFacts } from './task-facts'
 import { TaskSettler, type Settlement } from './task-settler'
 import type { Trust } from './trust'
+import { WorkConfirmation } from './work-confirmation'
 
 /**
  * 1 when the task was done, 0 when it was not, left out when nobody could decide.
@@ -36,7 +37,8 @@ export class SuccessMeasure extends BaseMeasure {
   measure(tasks: TaskFacts[], ctx: MeasureContext): AxisMeasureResult {
     const all = super.measure(tasks, ctx)
     const result = all.n > 0 && this.oneSided(tasks) ? { ...all, raw: null, n: 0, evidenceRefs: [], enough: false } : all
-    return this.settler.asksOthers ? { ...result, settled: this.settledTasks(tasks) } : result
+    const measured = result.enough && result.raw !== null ? { ...result, confirmation: WorkConfirmation.of(tasks, (t) => this.settle(t)) } : result
+    return this.settler.asksOthers ? { ...measured, settled: this.settledTasks(tasks) } : measured
   }
 
   /**

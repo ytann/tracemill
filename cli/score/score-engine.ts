@@ -8,6 +8,7 @@ import { MIN_FINISHED_TASKS, SMALL_SAMPLE_BELOW } from './score-limits'
 import type { AxisScore, ScoreResult } from './score-result'
 import type { Scope } from './scope'
 import type { TaskMode } from './task-mode'
+import { WorkConfirmation } from './work-confirmation'
 
 export interface ScoreInput {
   scope: Scope
@@ -44,7 +45,12 @@ export class ScoreEngine {
 
     const composite = weights && used.length ? round1(used.reduce((s, a) => s + (a.score as number) * a.weight / 100, 0)) : null
     const weighted = used.filter((a) => a.weight > 0)
-    const grade = composite === null ? null : this.rule.grade(composite, weighted.map((a) => a.score as number))
+    const success = axes.find((a) => a.axis === 'success')
+    const unconfirmed = composite !== null && success !== undefined && success.dropped === null && success.weight > 0 && success.confirmation !== undefined && WorkConfirmation.missing(success.confirmation)
+    // the kind of work has a result, but nothing in the log says how it went: the number then only covers how the work was done
+    const unmeasured = composite !== null && success !== undefined && success.dropped === 'no-data'
+    const gradeHeld = unmeasured ? 'success-not-measured' : unconfirmed ? 'unconfirmed' : null
+    const grade = composite === null || gradeHeld !== null ? null : this.rule.grade(composite, weighted.map((a) => a.score as number))
     let weakest: AxisScore | null = null
     for (const a of weighted) if (weakest === null || (a.score as number) < (weakest.score as number)) weakest = a
 
@@ -58,6 +64,14 @@ export class ScoreEngine {
     }
     for (const a of axes) if (a.dropped === 'no-data' && a.missingReason) notes.push(a.missingReason)
     if (axes.some((a) => a.againstUsual)) notes.push('Efficiency compares you with your own usual, so it is shown but does not change the grade.')
+    if (unmeasured) {
+      const why = success?.missingReason === undefined ? 'nothing in the log shows whether the work was right' : 'Success could not be worked out'
+      notes.push(`No grade: ${why}. The number only covers how the work was done.`)
+    }
+    if (unconfirmed) {
+      const { commitOnly, confirmed } = success!.confirmation!
+      notes.push(`No grade: ${commitOnly} of ${commitOnly + confirmed} tasks that could be judged ended in a commit that no test, mark or check confirmed. A commit shows the work was saved, not that it was right.`)
+    }
     if (earlyEstimate) notes.push(`Early estimate: you have ${input.finishedTotal} finished tasks; ${MIN_FINISHED_TASKS} are needed for a steady score.`)
     if (smallSample) notes.push(`Small sample: ${input.tasksInScope} tasks in this scope; ${below} are needed.`)
     for (const a of axes) if (a.floorApplied) notes.push(`${AXIS_LABELS[a.axis]} is held down by a fixed floor because many tasks failed.`)
@@ -67,6 +81,7 @@ export class ScoreEngine {
       mode: input.mode,
       composite,
       grade,
+      ...(gradeHeld !== null ? { gradeHeld } : {}),
       axes,
       weakest: weakest ? weakest.axis : null,
       earlyEstimate,
@@ -86,6 +101,7 @@ export class ScoreEngine {
       axis, raw: m?.raw ?? null, score: null, weight: 0, trust: m?.trust ?? 'counted', n: m?.n ?? 0,
       floorApplied: false, dropped: null, evidenceRefs: m?.evidenceRefs ?? [], judgeId: m?.judgeId ?? null,
       ...(m?.settled ? { settled: m.settled } : {}),
+      ...(m?.confirmation ? { confirmation: m.confirmation } : {}),
     }
     if (notInMode) return { ...out, dropped: 'not-in-mode' }
     if (!m || !m.enough || m.raw === null) return { ...out, dropped: 'no-data', ...(m?.missingReason ? { missingReason: m.missingReason } : {}) }

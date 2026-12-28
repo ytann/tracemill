@@ -93,7 +93,7 @@ export class SettingsAccessPage {
   private static scoreSample(data: ReportData): string {
     const score = data.score
     if (!score || score.composite === null) return 'No score computed yet.'
-    const base = `${score.composite}, grade ${score.grade ?? '—'}, ${MODE_LABELS[score.mode]}.`
+    const base = `${score.composite}, ${score.grade ? `grade ${score.grade}` : 'no grade'}, ${MODE_LABELS[score.mode]}.`
     if (!score.weakest) return base
     const weakAxis = score.axes.find((a) => a.axis === score.weakest)
     const weakVal = weakAxis?.score ?? '—'

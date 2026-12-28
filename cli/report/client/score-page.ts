@@ -123,6 +123,10 @@ export class ScorePage {
       const key = ScorePage.pickedWeek(ctx, view) ?? ''
       say(SCORE_PAGE_WORDS.shownWeek(ScoreWeeks.date(WeekKey.start(key) ?? 0)))
     }
+    if (score.composite !== null && score.grade === null) {
+      const why = score.notes.find((n) => n.startsWith('No grade:'))
+      say(why ? `This score has no grade: ${why.slice('No grade: '.length)}` : 'This score has no grade.')
+    }
     if (score.earlyEstimate) {
       lines.push(Dom.el('p', {}, HoverNote.trigger(
         SCORE_WORDS.earlyEstimateTitle,

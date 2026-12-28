@@ -34,7 +34,7 @@ export const METHOD_STEPS: Array<{ num: string; title: string; body: string }> =
   { num: '1', title: 'Measure', body: 'We count what happened: repeated failing steps, failures, tokens, tests.' },
   { num: '2', title: 'Compare', body: 'Each number is placed on a fixed scale: a typical result is 70, a strong one 90. Your own usual is shown beside it.' },
   { num: '3', title: 'Weight', body: 'Six areas. How much each counts depends on the kind of work.' },
-  { num: '4', title: 'Add up', body: 'The areas add to one score out of 100.' },
+  { num: '4', title: 'Add up', body: 'The areas add to one score out of 100. It says how the work was done, not whether the result is right.' },
 ]
 
 export const METHOD_IDEAS: Array<{ title: string; body: string }> = [
