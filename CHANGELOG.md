@@ -11,6 +11,21 @@ All notable changes to Tracemill are documented here. Format follows [Keep a Cha
 - **A resumed session counts once.** Claude Code copies the old session into the new one, and both were counted. The score of a project or a week now keeps the copy that went on longer. The score of a single session is not affected.
 - Token efficiency uses the hash too, where the log has it.
 - The database moves to version 12 by itself. Logs are not changed.
+- **No letter when nothing shows that the work was right.** The score keeps its number, but has no grade when Success could not be measured, or when most tasks counted as done ended in a commit that no test, mark or check confirmed. The Score page says why. No number changes because of this.
+- **The score is now described as how the work was done.** The guide, Overview, Score and the text report say that it does not show whether the result is right. On 507 benchmark runs with hidden tests it put the better of two runs of the same task first 52% of the time (range 46% to 59%), no better than a coin toss.
+- **`outcomes <project> --repo <folder>`** shows what became of the commits in your log: taken back, still in the branch, how many lines are still there, and what CI said if you give it a file. It only reads, and the score does not use it.
+- **`checks <project>`** lists tasks that changed files after their last test run. It is a fact, not a verdict: in our own runs it did not go with wrong results.
+- **`list`: a list of items that only checks can mark as done.** You approve the items and their check commands; agents take and submit them, from the terminal or over MCP. The list is complete only when every check passed on one version of the project. It is not a lock against an agent that sets out to cheat. See [The locked list](docs/guide.md#the-locked-list).
+- `ingest` now also fills in sessions and tasks. Before, `query score` and others found nothing after an import by hand. A database that has the gap is repaired at the next import.
+- **`tokens` shows all tokens**, also what was read again from the cache, for the project and each agent type. With `--weights` from your price list it shows where the cost is.
+- `gaps` shows how often each kind of step fails, with a range. `--order` changes the order, and `--check order` tries the orders on your own log.
+- `ingest` finishes an import that goes on in the background. Before, that second part stopped at once and the import stayed at "running".
+- Two writes to the same file at the same moment no longer make one of them fail.
+- `guards` never writes over a rules file that it cannot fully read.
+- A test run in the background, or turned round with `!`, no longer counts as a passed test for the commit guard.
+- A command that ran and was told "permission denied" by the system is a failed step, no longer a refused one. This holds for new logs and new imports.
+- A project name made of dots no longer reads outside the logs folder.
+- Three more kinds of guard: a command that was not found earlier in the session, an edit that did not match its text and was not followed by a look at the file, and a command that is refused more often than it is let through. Each is offered only when it was right more often than wrong on your past sessions.
 
 ## 1.0.1-beta.1
 

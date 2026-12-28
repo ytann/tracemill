@@ -12,6 +12,9 @@ import { ExportCommand } from './commands/export-command'
 import { FactsCommand } from './commands/facts-command'
 import { FlagsCommand } from './commands/flags-command'
 import { GapsCommand } from './commands/gaps-command'
+import { ListCommand } from './commands/list-command'
+import { OutcomesCommand } from './commands/outcomes-command'
+import { ChecksCommand } from './commands/checks-command'
 import { GuardsCommand } from './commands/guards-command'
 import { ImportCommand } from './commands/import-command'
 import { ImportAgyCommand } from './commands/import-agy-command'
@@ -61,12 +64,16 @@ const USAGE = [
   '  bun cli/main.ts demo [--out <file>]',
   '  bun cli/main.ts facts <case> [--root <eventsRoot>] [--db <path>] [--out <file>] | facts --demo | facts --diff <a.json> <b.json>',
   '  bun cli/main.ts flags <case> [--root <eventsRoot>]',
-  '  bun cli/main.ts gaps <case> [--root <eventsRoot>] [--json]',
-  '  bun cli/main.ts tokens <case> [--goal <name>] [--json] [--root <eventsRoot>]',
+  '  bun cli/main.ts gaps <case> [--order seen|rate|expected] [--check order] [--root <eventsRoot>] [--json]',
+  '  bun cli/main.ts tokens <case> [--goal <name>] [--weights input=..,output=..,cache-read=..,cache-write=..] [--json] [--root <eventsRoot>]',
   '  bun cli/main.ts tokens <case> --aside <task> | --keep <task> | --name "<goal>" --tasks <task,task> | --unname "<goal>"',
   '  bun cli/main.ts film <case> [--about detours|mistakes|tokens] [--since <date>] [--until <date>] [--captions off] [--out <file.html>] [--video <file.mp4>] [--gif] [--root <eventsRoot>]',
   '  bun cli/main.ts film <case> --init <story.json> | film --story <story.json> | film --demo',
   '  bun cli/main.ts guards <case> [--watch <id> | --on <id> | --off <id>] [--root <eventsRoot>] [--json]',
+  '  bun cli/main.ts outcomes <case> --repo <folder> [--ci <file.json>] [--json] [--root <eventsRoot>]',
+  '  bun cli/main.ts checks <case> [--json] [--root <eventsRoot>]',
+  '  bun cli/main.ts list <project> --folder <path> --draft <items.json> | --approve | --next [--by <name>] | --submit <item> | --give-back <item> | --status | --finish | --mcp  [--json]',
+  '  bun cli/main.ts list <project> --folder <path> --add <item.json> | --set-check <item> --check "<command>" | --block <item> --reason "<text>" | --unblock <item> | --assume <item> --note "<text>"',
   '  bun cli/main.ts prove <case> <guard> --plan <plan.json> [--root <eventsRoot>]',
   '  bun cli/main.ts proposals <case> [--root <eventsRoot>]',
   '  bun cli/main.ts proposals applied <id> --on <date> [--case <case>]',
@@ -255,6 +262,10 @@ async function main(argv: string[]): Promise<number> {
   if (command === 'gaps') return GapsCommand.run(rest, viewerEnv(rest))
   if (command === 'tokens') return TokensCommand.run(rest, viewerEnv(rest))
   if (command === 'film') return FilmCommand.run(rest, viewerEnv(rest), FILM_DEPS)
+  if (command === 'outcomes') return OutcomesCommand.run(rest, viewerEnv(rest))
+  if (command === 'checks') return ChecksCommand.run(rest, viewerEnv(rest))
+  // only a person at a terminal may approve: an agent could send the project name through a pipe
+  if (command === 'list') return ListCommand.run(rest, { ...viewerEnv(rest), ...(process.stdin.isTTY ? {} : { readLine: undefined }) })
   if (command === 'guards') return GuardsCommand.run(rest, viewerEnv(rest))
   if (command === 'prove') return ProveCommand.run(rest, viewerEnv(rest))
   if (command === 'proposals') return ProposalsCommand.run(rest, viewerEnv(rest))

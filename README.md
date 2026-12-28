@@ -229,6 +229,9 @@ Run them as `npx tracemill@beta <command>`, or `bun cli/main.ts <command>` from 
 - `gaps`: list mistakes that come back, work you repeat, and what goes with failed tasks.
 - `tokens`: how much of what the model wrote reached a result that stood. How it is worked out: [docs/token-efficiency.md](docs/token-efficiency.md).
 - `film`: an animated story from your logs, about detours, repeated mistakes or tokens, that you can edit and save as a video. `--story` plays one about anything. See [Film](docs/film.md).
+- `outcomes`: what became of your recorded commits: taken back, still in the code, and what CI said.
+- `checks`: which tasks changed files after their last test run. A fact, not a verdict.
+- `list`: a list of items with checks that you approve. Agents work through it, and only a check that ran can mark an item as proven. See [The locked list](docs/guide.md#the-locked-list).
 - `guards`: propose guard rules for a case and try each on its past sessions before anything is turned on.
 - `prove <case> <guard> --plan <plan.json>`: test a guard on tasks with and without it, before you trust it. See [Prove a guard](docs/guide.md#prove-a-guard).
 - `undo`: list the rule lines and guards you installed, or take one back in one command.
@@ -246,7 +249,7 @@ Run them as `npx tracemill@beta <command>`, or `bun cli/main.ts <command>` from 
 | You want to know | `/insights` | Tracemill |
 |---|---|---|
 | How you tend to work, and what to try | Yes | No |
-| A score for how a session went | No | Yes, with its method shown |
+| A score for how the work was done | No | Yes, with its method shown |
 | What happened while one feature was built | A summary at most | Pick the sessions on its git branch: every step, in order |
 | Why something was flagged | The report's own prose | The events behind it, one click away |
 | Whether a new rule in `CLAUDE.md` helped | Not measured | Counts before and after, for rules drafted from findings |
