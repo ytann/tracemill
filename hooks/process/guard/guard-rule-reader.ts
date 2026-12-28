@@ -1,9 +1,12 @@
+import { ERROR_KINDS, type ErrorKind } from '../error-kind'
 import type { CallMatch, GuardCondition, GuardRule } from './guard-rule'
 
 const RULE_KEYS = ['v', 'id', 'title', 'on', 'condition', 'action', 'message', 'fromMistakes']
 const MATCH_KEYS = ['tools', 'heads', 'subs', 'exts', 'commands']
 const NEEDS_KEYS = ['kind', 'before', 'sameFile', 'since']
 const REPEAT_KEYS = ['kind', 'times']
+const FAILED_BEFORE_KEYS = ['kind', 'errors']
+const KIND_ONLY_KEYS = ['kind']
 const ACTIONS = ['ask', 'deny', 'hint'] as const
 const SINCE = ['session', 'last-edit'] as const
 const ID = /^[a-z0-9-]{3,60}$/
@@ -24,6 +27,7 @@ export class GuardRuleReader {
     const cond = GuardRuleReader.condition(condition)
     const kind = ACTIONS.find((a) => a === action)
     if (match === null || cond === null || kind === undefined) return null
+    if (cond.kind === 'always' && kind === 'deny') return null
     if (!Array.isArray(fromMistakes) || !fromMistakes.every((s): s is string => typeof s === 'string')) return null
     return { v: 1, id, title, on: match, condition: cond, action: kind, message, fromMistakes: [...fromMistakes] }
   }
@@ -43,6 +47,18 @@ export class GuardRuleReader {
       const times = value.times
       if (typeof times !== 'number' || !Number.isInteger(times) || times < TIMES_MIN || times > TIMES_MAX) return null
       return { kind: 'repeat', times }
+    }
+    if (value.kind === 'failed-before') {
+      if (!GuardRuleReader.only(value, FAILED_BEFORE_KEYS)) return null
+      const errors = value.errors
+      if (!Array.isArray(errors) || errors.length === 0 || !errors.every((e): e is ErrorKind => typeof e === 'string' && ERROR_KINDS.includes(e as ErrorKind))) return null
+      return { kind: 'failed-before', errors: [...errors] }
+    }
+    if (value.kind === 'needs-reread') {
+      return GuardRuleReader.only(value, KIND_ONLY_KEYS) ? { kind: 'needs-reread' } : null
+    }
+    if (value.kind === 'always') {
+      return GuardRuleReader.only(value, KIND_ONLY_KEYS) ? { kind: 'always' } : null
     }
     return null
   }

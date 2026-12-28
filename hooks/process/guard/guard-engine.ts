@@ -1,3 +1,4 @@
+import type { ErrorKind } from '../error-kind'
 import type { GuardCall, GuardHistory } from './guard-history'
 import type { CallMatch, GuardCondition, GuardRule } from './guard-rule'
 
@@ -8,6 +9,7 @@ type Step = Omit<GuardCall, 'ok'>
 
 const RANK: Record<GuardRule['action'], number> = { deny: 3, ask: 2, hint: 1 }
 const EDITS = ['Edit', 'MultiEdit', 'Write']
+const REREAD_ERRORS: readonly ErrorKind[] = ['text_not_found', 'text_not_unique', 'file_changed']
 
 /** decides from the rules and the calls so far; same input, same answer; never throws */
 export class GuardEngine {
@@ -35,7 +37,33 @@ export class GuardEngine {
   private static fires(rule: GuardRule, next: Step, calls: readonly GuardCall[]): boolean {
     if (!GuardEngine.matches(rule.on, next)) return false
     const c = rule.condition
-    return c.kind === 'needs' ? !GuardEngine.needsMet(c, next, calls) : GuardEngine.repeated(c.times, next, calls)
+    if (c.kind === 'needs') return !GuardEngine.needsMet(c, next, calls)
+    if (c.kind === 'repeat') return GuardEngine.repeated(c.times, next, calls)
+    if (c.kind === 'failed-before') return GuardEngine.failedBefore(c.errors, next, calls)
+    if (c.kind === 'needs-reread') return GuardEngine.needsReread(next, calls)
+    return rule.action !== 'deny'
+  }
+
+  private static failedBefore(errors: ErrorKind[], next: Step, calls: readonly GuardCall[]): boolean {
+    for (let i = calls.length - 1; i >= 0; i--) {
+      const h = calls[i]
+      if (h.tool === next.tool && h.head === next.head && h.sub === next.sub) {
+        return h.ok === false && h.error !== undefined && errors.includes(h.error)
+      }
+    }
+    return false
+  }
+
+  private static needsReread(next: Step, calls: readonly GuardCall[]): boolean {
+    for (const file of next.files) {
+      for (let i = calls.length - 1; i >= 0; i--) {
+        const h = calls[i]
+        if (!h.files.includes(file)) continue
+        if (EDITS.includes(h.tool) && h.ok === false && h.error !== undefined && REREAD_ERRORS.includes(h.error)) return true
+        break
+      }
+    }
+    return false
   }
 
   private static needsMet(c: Needs, next: Step, calls: readonly GuardCall[]): boolean {

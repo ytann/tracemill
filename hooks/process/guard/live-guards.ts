@@ -1,4 +1,4 @@
-import { ErrorKinds } from '../error-kind'
+import { ErrorKinds, type ErrorKind } from '../error-kind'
 import type { GuardRule } from './guard-rule'
 import { GuardEngine } from './guard-engine'
 import type { GuardMode, LiveGuard } from './guard-file'
@@ -6,7 +6,7 @@ import { GuardHistory, type GuardCall } from './guard-history'
 import { GuardSteps, type GuardStep } from './guard-steps'
 
 /** one line of a session's record: a rule fired on a call; ok says how the call then went, null when it did not run or nobody knows */
-export interface GuardFire { v: 1; ts: number; rule: string; mode: GuardMode; action: GuardRule['action']; tool: string; ok: boolean | null }
+export interface GuardFire { v: 1; ts: number; rule: string; mode: GuardMode; action: GuardRule['action']; tool: string; ok: boolean | null; error?: ErrorKind }
 
 export interface LiveDecision { deny: string | null; ask: string | null; hints: string[]; fired: LiveGuard[] }
 
@@ -53,10 +53,13 @@ export class LiveGuards {
   }
 
   /** remembers a call that ran, and gives what it added. When a chain fails, which part failed is not known */
-  after(tool: string, input: unknown, agent: string, ok: boolean): GuardCall[] {
+  after(tool: string, input: unknown, agent: string, ok: boolean, error?: ErrorKind): GuardCall[] {
     const steps = GuardSteps.of(tool, input)
-    const worked = LiveGuards.outcomes(steps)
-    const calls = steps.map((s, i): GuardCall => ({ ...s.step, ok: ok ? worked[i]! : steps.length === 1 ? false : null }))
+    // a call that was only started says nothing about how it ends
+    const started = typeof input === 'object' && input !== null && (input as { run_in_background?: unknown }).run_in_background === true
+    const worked = LiveGuards.outcomes(steps).map((w) => (started ? null : w))
+    const known = !ok && steps.length === 1 && error !== undefined && ErrorKinds.known(error) ? { error } : {}
+    const calls = steps.map((s, i): GuardCall => ({ ...s.step, ok: ok ? worked[i]! : steps.length === 1 && s.hidden === undefined ? false : null, ...known }))
     this.remember(agent, calls)
     return calls
   }
@@ -82,15 +85,15 @@ export class LiveGuards {
         if (GuardEngine.applies(e.guard.rule, s.step) && e.engine.decide(s.step, GuardHistory.over(calls)) !== null) waiting.delete(e)
       }
       if (waiting.size === 0) break
-      calls.push({ ...s.step, ok: true })
+      calls.push({ ...s.step, ok: s.hidden === undefined ? true : null })
     }
     return this.engines.filter((e) => !waiting.has(e)).map((e) => e.guard)
   }
 
   /** for a chain that ended well, whether each step worked for certain: only when `&&` joins everything after it */
   private static outcomes(steps: GuardStep[]): (true | null)[] {
-    const out: (true | null)[] = steps.map(() => true)
+    const out: (true | null)[] = steps.map((s) => (s.hidden === 'background' ? null : true))
     for (let k = steps.length - 2; k >= 0; k--) out[k] = out[k + 1] === true && steps[k + 1]!.before === '&&' ? true : null
-    return out
+    return out.map((o, k) => (steps[k]!.hidden === 'turned' ? null : o))
   }
 }

@@ -6,6 +6,7 @@ import { ManifestStage } from './manifest-stage'
 import { ModFileStore } from './mod-file-store'
 import { HookRecorder, type RecorderHost } from './process-recorder'
 import { ConfigLoader } from './process/config'
+import { ErrorKinds } from './process/error-kind'
 import { JudgeConsent } from './judge-consent'
 import { GuardFile } from './process/guard/guard-file'
 import { GuardRecorder } from './process/guard/guard-recorder'
@@ -346,8 +347,9 @@ export const register: Register = on => {
         const refused = typeof ran.deny === 'string'
         guards?.rules.takeAsk(e.tool_use_id)
         const unknown = refused || (ran.isError === true && LiveGuards.declined(ran.text ?? ''))
-        if (!unknown) guards?.rules.after(e.tool, callInput, loop, ran.isError !== true)
-        if (said.fired.length > 0) await guards?.record?.add(await $.clock.now(), e.tool, said.fired, unknown ? null : ran.isError !== true)
+        const error = !unknown && ran.isError === true ? ErrorKinds.of(ran.text ?? '', false) : undefined
+        if (!unknown) guards?.rules.after(e.tool, callInput, loop, ran.isError !== true, error)
+        if (said.fired.length > 0) await guards?.record?.add(await $.clock.now(), e.tool, said.fired, unknown ? null : ran.isError !== true, error)
       })
     }
     const path = 'file_path' in e && typeof e.file_path === 'string' ? e.file_path : ''

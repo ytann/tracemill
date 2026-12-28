@@ -1,4 +1,6 @@
-export interface GuardCall { tool: string; head: string; sub: string; files: string[]; ok: boolean | null }
+import type { ErrorKind } from '../error-kind'
+
+export interface GuardCall { tool: string; head: string; sub: string; files: string[]; ok: boolean | null; error?: ErrorKind }
 
 const MAX_CALLS = 500
 

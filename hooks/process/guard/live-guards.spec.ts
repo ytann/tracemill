@@ -14,6 +14,19 @@ const live = (r: GuardRule, mode: GuardMode = 'on'): LiveGuard => ({ mode, rule:
 const sh = (command: string): { command: string } => ({ command })
 
 describe('LiveGuards', () => {
+  test('a test run whose result is not known does not let a commit through: in the background, or turned round with !', () => {
+    const asked = (run: object, commit = 'git commit -m x'): string | null => {
+      const g = new LiveGuards([live(tests)])
+      g.after('Bash', run, 'main', true)
+      return g.before('Bash', sh(commit), 'main').ask
+    }
+    expect(asked({ command: 'bun test', run_in_background: true })).toBe('no test ran')
+    for (const run of ['bun test &', 'cd a && bun test &', '! bun test', 'bun test & sleep 1']) expect([run, asked(sh(run))]).toEqual([run, 'no test ran'])
+    expect(asked(sh('ls'), '! bun test && git commit -m x')).toBe('no test ran')
+    expect(asked(sh('ls'), 'bun test && git commit -m x')).toBeNull()
+    expect(asked(sh('bun test && ! grep x a.txt'))).toBeNull()
+  })
+
   test('an edit of a file nobody read is refused, and allowed after the read', () => {
     const g = new LiveGuards([live(rule({}))])
     expect(g.before('Edit', { file_path: '/a.ts' }, 'main').deny).toBe('read it first')
