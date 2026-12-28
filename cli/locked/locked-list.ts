@@ -15,7 +15,7 @@ export const RESERVATION_MINUTES = 30
 /** how long one check may run: a convention, not a finding */
 export const CHECK_MINUTES = 10
 
-const NOT_APPROVED = 'The list is not approved yet. The user approves it with: list <project> --folder <path> --approve'
+const NOT_APPROVED = 'The list is not approved yet. The user approves it with: list PROJECT --folder PATH --approve'
 const CHANGED = 'the files of its check changed since the user approved. The user must approve again.'
 
 export interface ListDeps {
@@ -31,7 +31,7 @@ export interface ListDeps {
 
 export type Answer<T = object> = ({ ok: true } & T) | { ok: false; why: string }
 export interface Draft { items: unknown; reservationMinutes?: unknown; checkMinutes?: unknown }
-export interface Proposal { items: (Item & { approved: boolean })[]; listHash: string; checkHashes: Record<string, string>; reservationMinutes: number; checkMinutes: number }
+export interface Proposal { items: (Item & { approved: boolean; checkChanged: boolean })[]; listHash: string; checkHashes: Record<string, string>; reservationMinutes: number; checkMinutes: number }
 export interface StatusItem { id: string; title: string; state: State; approved: boolean; unsteady: boolean; checkChanged: boolean; by: string | null; note: string | null; reason: string | null }
 export interface Status { complete: boolean; blocking: Blocking[]; items: StatusItem[]; approved: boolean; refused: number; torn: number }
 export interface Submitted extends CheckRun { item: string; state: State; unsteady: boolean }
@@ -278,7 +278,7 @@ export class LockedList {
   }
 
   private proposalOf(state: ListState): Proposal {
-    const items = state.items.map((i) => ({ ...i.item, approved: i.approved }))
+    const items = state.items.map((i) => ({ ...i.item, approved: i.approved, checkChanged: this.checkChanged(i) }))
     const checkHashes = Object.fromEntries(state.items.map((i) => [i.item.id, this.deps.hasher.files(i.item.checkFiles)]))
     const { reservationMinutes, checkMinutes } = state
     const listHash = createHash('sha256').update(JSON.stringify([state.items.map((i) => i.item), checkHashes, reservationMinutes, checkMinutes])).digest('hex')

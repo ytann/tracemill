@@ -20,6 +20,8 @@ export interface TaskFacts {
   failedSteps: number
   /** identical to the counted step before it, and not failed */
   repeatedSteps: number
+  /** the log holds no hash for some of the calls, so a repeat among them cannot be seen; absent means no */
+  repeatsUnseen?: boolean
   /** distinct steps with failure_mode_id loop or rework */
   unfocusedSteps: number
   /** tokens_in + tokens_out, cache excluded */

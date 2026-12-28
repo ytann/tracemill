@@ -11,6 +11,8 @@ import { StepMapper } from '../trajectory/step-mapper'
 import { MeasureDb } from './measure-db.fixture'
 import { DefaultCurve } from './default-curve'
 import { OwnHistoryCurve } from './own-history-curve'
+import { ReliabilityMeasure } from './reliability-measure'
+import { UNSEEN_REPEATS } from './repeated-steps'
 import { ScoreEngine } from './score-engine'
 import { SqliteMeasureSource } from './sqlite-measure-source'
 import { SuccessMeasure } from './success-measure'
@@ -219,5 +221,31 @@ describe('no grade when most finished tasks rest on a commit alone', () => {
     expect(r.grade).toBeNull()
     expect(r.gradeHeld).toBe('success-not-measured')
     expect(r.notes.some((n) => n.startsWith('No grade: nothing in the log shows'))).toBe(true)
+  })
+})
+
+describe('a log that cannot show repeated steps says so', () => {
+  const score = () => {
+    const src = source()
+    const tasks = src.tasksInScope(project)
+    return new ScoreEngine().score({ scope: project, mode: 'build', axes: [new ReliabilityMeasure().measure(tasks, src.context())], tasksInScope: tasks.length, finishedTotal: tasks.length, curve: new DefaultCurve(), now: 1 })
+  }
+  const note = () => score().notes.find((n) => n.startsWith(UNSEEN_REPEATS))
+  const two = (task: string, hash: string, tool = 'Bash'): void => {
+    m.task({ session: 's', task, outcome: 'committed', finished: 1 })
+    m.step({ id: `${task}1`, session: 's', task, ts: 1, tool, hash })
+    m.step({ id: `${task}2`, session: 's', task, ts: 2, tool, hash })
+  }
+
+  test('counts the tasks with a call that has no hash, and leaves the number as it is', () => {
+    two('T-1', '')
+    two('T-2', 'aa')
+    expect(note()).toContain('in 1 of 2 tasks')
+    expect(note()).toContain('backfill <project folder>')
+  })
+  test('says nothing when every call has a hash, or when the calls are never compared', () => {
+    two('T-1', 'aa')
+    two('T-2', '', 'mcp__browser__click')
+    expect(note()).toBeUndefined()
   })
 })

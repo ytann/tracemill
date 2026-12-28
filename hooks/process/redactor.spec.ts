@@ -14,6 +14,25 @@ describe('Redactor', () => {
     fake('AI', 'za', BODY), fake('gl', 'pat-', BODY), fake('ey', 'JhbGciOi.', 'eyJzdWIiOiIx.', 'SflKxwRJSMeKKF2QT4'),
   ]
 
+  test('a signed token goes wherever it stands among dots and dashes, and only it', () => {
+    const jwt = fake('ey', 'Jhb-Gci_Oi.', 'eyJzdWIi.', 'SflKx-wRJ')
+    expect(Redactor.text(`x-${jwt}`)).toBe('x-[redacted]')
+    expect(Redactor.text(`a.b.${jwt}.c.d`)).toBe('a.b.[redacted].c.d')
+    expect(Redactor.text(`${jwt}.${jwt}`)).toBe('[redacted].[redacted]')
+    expect(Redactor.text(`x-${jwt}`.replace('SflKx', `eyJq.${jwt}`))).not.toContain('eyJzdWIi')
+    for (const plain of ['eyJab.cd', 'heyJab.cd.ef', 'eyJ.ab.cd', 'eyJab..cd', 'a.b.c']) expect(Redactor.text(plain)).toBe(plain)
+  })
+
+  test('the time grows with the text, not with its square', () => {
+    const parts = ['-eyJ', 'eyJ', '.eyJ', 'eyJa.b', '-----BEGIN ', 'sk-', 'a-key', 'token ', 'password: ', 'SECRET_', 'a://', 'Bearer ', 'Authorization: Basic ', '"', '--api-key ']
+    for (const part of parts) {
+      const text = part.repeat(Math.ceil(200_000 / part.length))
+      const start = performance.now()
+      Redactor.text(text)
+      expect([part, performance.now() - start < 2_000]).toEqual([part, true])
+    }
+  }, 60_000)
+
   test('replaces known key shapes and keeps the words around them', () => {
     for (const s of secrets) expect(Redactor.text(`use ${s} now`)).toBe('use [redacted] now')
   })

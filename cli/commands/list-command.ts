@@ -120,9 +120,17 @@ export class ListCommand {
     for (const i of p.items) {
       say(`${i.id}${i.approved ? '' : ' (new)'}: ${ListView.text(i.title, 200)}`)
       say(`   ${ListView.command(i.check)}`)
+      say(`   files of the check: ${i.checkFiles.length === 0 ? 'none named, so a change to a script it runs is not noticed' : ListCommand.names(i.checkFiles)}${i.checkChanged ? ' (CHANGED since you approved: read them again)' : ''}`)
+      if (i.files.length > 0) say(`   is about: ${ListCommand.names(i.files)}`)
+      if (i.needs.length > 0) say(`   needs first: ${ListCommand.names(i.needs)}`)
     }
     if (!(await ListCommand.typed(c))) return 2
     return ListCommand.done(c, await c.list.approve(p.listHash), () => 'Approved. The list is locked.')
+  }
+
+  /** every name in full and quoted: a list that is approved must not hide a part */
+  private static names(list: string[]): string {
+    return list.map((n) => ListView.command(n)).join(', ')
   }
 
   private static async assume(c: Call, id: string): Promise<number> {

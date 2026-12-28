@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 
+import { CallLabels } from '../report/call-labels'
 import { EventCodec, type Packed } from './client/event-codec'
 import type { ApplyTarget } from './client/graph-view'
 import { Theme } from './client/theme'
@@ -44,9 +45,11 @@ interface EmbeddedData {
 export class ViewerBuilder {
   async build(i: ViewerInput): Promise<string> {
     const { events, truncated } = ViewerBuilder.window(i.events, i.maxEvents)
+    // one set of labels for both, so that a call can still be compared across the two projects
+    const labels = new CallLabels()
     const data: EmbeddedData = {
       caseName: i.caseName,
-      events: EventCodec.encode(events),
+      events: EventCodec.encode(labels.of(events)),
       profiles: TaskProfiler.of(i.events, i.config),
       config: i.config,
       dismissed: i.dismissed,
@@ -56,7 +59,7 @@ export class ViewerBuilder {
       sessionBranches: i.sessionBranches,
       generatedAt: i.generatedAt,
       truncated,
-      other: i.other && { caseName: i.other.caseName, events: EventCodec.encode(i.other.events) },
+      other: i.other && { caseName: i.other.caseName, events: EventCodec.encode(labels.of(i.other.events)) },
     }
     const json = JSON.stringify(data).replace(/</g, '\\u003c')
     const client = await ViewerBuilder.bundle()

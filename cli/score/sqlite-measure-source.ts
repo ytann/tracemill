@@ -161,12 +161,14 @@ export class SqliteMeasureSource implements MeasureSource {
 
     // repeated: see RepeatedSteps; steps without a hash cannot be compared
     const repeats = new RepeatedSteps()
+    const unseen = new Set<string>()
     const seq = this.db.query(
       `SELECT id, session_id, task_id, tool, outcome, ${this.hashed ? 'call_hash' : "''"} AS hash
        FROM step WHERE ${inScope} AND event_type = 'tool_call' ORDER BY session_id, task_id, ts, id`,
     )
     for (const r of seq.iterate(...params) as Iterable<SeqRow>) {
       const k = key(r.session_id, r.task_id)
+      if (RepeatedSteps.unseen(r.tool, r.hash)) unseen.add(k)
       if (repeats.next(k, RepeatedSteps.key(r.tool, r.hash), r.outcome === 'fail')) {
         repeated.set(k, (repeated.get(k) ?? 0) + 1)
         if (withEvidence) {
@@ -185,7 +187,7 @@ export class SqliteMeasureSource implements MeasureSource {
       return {
         taskId: r.id, sessionId: r.session_id, project: r.project, mode: MODES[r.mode] ?? 'build', typeTag: r.type_tag,
         started: r.started, ended: r.ended, finished: r.finished === 1 || r.step_count >= MIN_REAL_STEPS, verified: r.finished === 1, outcome: r.outcome as TaskFacts['outcome'],
-        steps: r.step_count, failedSteps: r.failed_steps, repeatedSteps: repeated.get(k) ?? 0, unfocusedSteps: a?.unfocused ?? 0,
+        steps: r.step_count, failedSteps: r.failed_steps, repeatedSteps: repeated.get(k) ?? 0, repeatsUnseen: unseen.has(k), unfocusedSteps: a?.unfocused ?? 0,
         tokens: r.tokens_in + r.tokens_out, durationMs: r.active_ms, corrections: r.corrections,
         permissionPrompts: a?.perm ?? 0, questions: a?.questions ?? 0, reverts: a?.reverts ?? 0,
         finalTests: !tr ? 'none' : result(tr) ?? 'none',

@@ -7,7 +7,7 @@ All notable changes to Tracemill are documented here. Format follows [Keep a Cha
 **Your score can change with this version, in either direction.** Three things were counted wrongly. The curve is now `default-2`, so do not compare a score with one from `default-1`.
 
 - **A test run counts as passed only when the log holds a count of passed tests.** Before, `bun test | tail` counted as a pass whatever the tests did, because the shell line itself ended well. Such a run now leaves the task open: Success leaves it out instead of guessing. Where more tasks are left open this way than could be decided, Success is "not measured": failures would show and successes would not.
-- **A repeated step is now the same call with the same arguments.** Before, two different scripts run one after the other looked the same and lowered Reliability. The recorder now keeps a short hash of each call's arguments, never their text, with secrets of a known shape taken out first. Older logs have no hash, so no step counts as a repeat there; `backfill` reads the transcripts again and adds it. Clicks and other calls to MCP servers are never counted as repeats.
+- **A repeated step is now the same call with the same arguments.** Before, two different scripts run one after the other looked the same and lowered Reliability. The recorder now keeps a short hash of each call's arguments, never their text, with secrets of a known shape taken out first. Older logs have no hash, so no step counts as a repeat there and Reliability can look better than it was. The score now says in how many tasks. `npx tracemill@beta backfill <project folder>` reads the transcripts again and adds the hash; your recorded logs stay as they are. (`backfill --recent` skips sessions that are already there.) Clicks and other calls to MCP servers are never counted as repeats.
 - **A resumed session counts once.** Claude Code copies the old session into the new one, and both were counted. The score of a project or a week now keeps the copy that went on longer. The score of a single session is not affected.
 - Token efficiency uses the hash too, where the log has it.
 - The database moves to version 12 by itself. Logs are not changed.
@@ -21,6 +21,8 @@ All notable changes to Tracemill are documented here. Format follows [Keep a Cha
 - `gaps` shows how often each kind of step fails, with a range. `--order` changes the order, and `--check order` tries the orders on your own log.
 - `ingest` finishes an import that goes on in the background. Before, that second part stopped at once and the import stayed at "running".
 - Two writes to the same file at the same moment no longer make one of them fail.
+- A page made with `report` or `view` holds no hash of a call's arguments, only a running number, so it can be sent on.
+- Taking secrets out of a text no longer takes very long on some unusual long texts.
 - `guards` never writes over a rules file that it cannot fully read.
 - A test run in the background, or turned round with `!`, no longer counts as a passed test for the commit guard.
 - A command that ran and was told "permission denied" by the system is a failed step, no longer a refused one. This holds for new logs and new imports.

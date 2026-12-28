@@ -58,6 +58,15 @@ describe('GitHistory', () => {
     expect(new GitHistory(repo).linesLeft(sha)).toBe(1)
   })
 
+  test('a history that git cannot read is an error, not "nothing was taken back"', () => {
+    const repo = initRepo()
+    const first = commitFile(repo, 'a.txt', 'one\n', 'add')
+    commitFile(repo, 'a.txt', 'two\n', 'change')
+    // the parent is gone, as in a damaged clone
+    unlinkSync(join(repo, '.git', 'objects', first.slice(0, 2), first.slice(2)))
+    expect(() => new GitHistory(repo).reverts()).toThrow('could not read the history')
+  })
+
   test('handles empty repo without throwing', () => {
     const repo = initRepo()
     const history = new GitHistory(repo)

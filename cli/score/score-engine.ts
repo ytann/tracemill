@@ -4,6 +4,7 @@ import type { AxisMeasureResult } from './axis-measure-result'
 import { FixedGradeRule } from './fixed-grade-rule'
 import { ModeWeightTable } from './mode-weight-table'
 import type { ReferenceCurve } from './reference-curve'
+import { UNSEEN_REPEATS } from './repeated-steps'
 import { MIN_FINISHED_TASKS, SMALL_SAMPLE_BELOW } from './score-limits'
 import type { AxisScore, ScoreResult } from './score-result'
 import type { Scope } from './scope'
@@ -63,6 +64,8 @@ export class ScoreEngine {
       notes.push(`Worked out from ${possible - noData.length} of ${possible} areas. Left out: ${left} (not enough data).`)
     }
     for (const a of axes) if (a.dropped === 'no-data' && a.missingReason) notes.push(a.missingReason)
+    const reliability = input.axes.find((a) => a.axis === 'reliability')
+    if (reliability?.repeatsUnseen !== undefined) notes.push(`${UNSEEN_REPEATS} in ${reliability.repeatsUnseen} of ${reliability.n} tasks the log cannot show repeated steps, because an older version or agy wrote it. For Claude Code sessions, "backfill <project folder>" reads the transcripts again and adds what is missing.`)
     if (axes.some((a) => a.againstUsual)) notes.push('Efficiency compares you with your own usual, so it is shown but does not change the grade.')
     if (unmeasured) {
       const why = success?.missingReason === undefined ? 'nothing in the log shows whether the work was right' : 'Success could not be worked out'

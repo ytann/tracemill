@@ -66,7 +66,13 @@ export class OutcomesCommand {
       ci = loaded
     }
 
-    const commits = OutcomeFinder.find(events, git, ci)
+    let commits: CommitOutcome[]
+    try {
+      commits = OutcomeFinder.find(events, git, ci)
+    } catch (e) {
+      env.err(`Not measured: ${JudgeText.clean(e instanceof Error ? e.message : String(e))}`)
+      return 1
+    }
     const summary = OutcomesCommand.summarize(commits, ci !== null)
     if (json) {
       env.out(JSON.stringify({ case: name, summary, commits }, null, 2))

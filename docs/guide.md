@@ -336,7 +336,7 @@ npx tracemill@beta list <project> --folder . --submit parser
 npx tracemill@beta list <project> --folder . --finish
 ```
 
-- **Approve** shows every command that will be run and asks you to type the project name. It needs a terminal, so a name sent through a pipe is refused.
+- **Approve** shows every command that will be run, the files behind it, and whether those changed since you last approved. It asks you to type the project name. It needs a terminal, so a name sent through a pipe is refused.
 - **Next** gives an item to whoever asks and holds it for 30 minutes. **Submit** runs its check, for at most 10 minutes. Set `reservationMinutes` and `checkMinutes` in the file to change that.
 - An item goes **stale** when a file it names changes, or when an item it needs is no longer proven.
 - **Finish** runs every check again on one version of the project. The list is complete only when all of them pass there. One more change and it is not complete any more.

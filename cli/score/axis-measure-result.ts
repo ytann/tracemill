@@ -22,4 +22,6 @@ export interface AxisMeasureResult {
   settled?: SettledTasks
   /** success only: how many settled tasks were confirmed versus commit-only; set only when measured */
   confirmation?: Confirmation
+  /** reliability only: finished tasks where the log cannot show repeated steps; absent when there are none */
+  repeatsUnseen?: number
 }

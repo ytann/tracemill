@@ -57,6 +57,30 @@ test('a failed check gives code 1', async () => {
   expect(await s.run('--submit', 'a')).toBe(1)
 })
 
+test('approving shows the files behind each check, and says when they changed since', async () => {
+  const s = await setup('app')
+  await writeFile(join(folder, 'check.sh'), 'test -s a.ts')
+  await writeFile(s.draft, JSON.stringify({ items: [
+    item('a', { check: 'sh check.sh', checkFiles: ['check.sh'], files: ['a.ts'] }),
+    item('b', { check: 'sh other.sh', files: [], needs: ['a'] }),
+  ] }))
+  await s.run('--draft', s.draft)
+  await s.run('--approve')
+  const first = s.out.join('\n')
+  expect(first).toContain('files of the check: "check.sh"\n')
+  expect(first).toContain('is about: "a.ts"')
+  expect(first).toContain('needs first: "a"')
+  expect(first).toContain('none named, so a change to a script it runs is not noticed')
+  expect(first).not.toContain('CHANGED')
+  s.out.length = 0
+  await writeFile(join(folder, 'check.sh'), 'true')
+  await s.run('--approve')
+  expect(s.out.filter((l) => l.includes('CHANGED since you approved'))).toEqual(['   files of the check: "check.sh" (CHANGED since you approved: read them again)'])
+  s.out.length = 0
+  await s.run('--approve')
+  expect(s.out.join('\n')).not.toContain('CHANGED')
+})
+
 test('without input, or with another name, approve and assume are refused', async () => {
   for (const typed of [null, 'nope']) {
     const s = await setup(typed)

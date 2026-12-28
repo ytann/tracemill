@@ -69,12 +69,14 @@ export class GitHistory {
     }
   }
 
-  /** Map of reverted commit sha to the commit sha that reverted it. A revert that is itself reverted does not count. */
+  /** Map of reverted commit sha to the commit sha that reverted it. A revert that is itself reverted does not count. Throws when git cannot read the history: an empty map would say that nothing was taken back. */
   reverts(): Map<string, string> {
     // children before parents, whatever the commit dates say: a revert of a revert is seen first
-    const out = this.run(['log', '--topo-order', '--format=%H%x00%s%x00%B%x01'])
+    // git picks the messages with the line, so that a long history does not have to be read whole
     const active = new Map<string, string>()
-    if (out === null) return active
+    if (this.run(['rev-parse', '--verify', 'HEAD^{commit}']) === null) return active
+    const out = this.run(['log', '--topo-order', '--fixed-strings', '--grep=This reverts commit', '--format=%H%x00%s%x00%B%x01'])
+    if (out === null) throw new Error('git could not read the history of this folder, so nobody can say which commits were taken back')
     const reverted = new Set<string>()
     for (const rawRecord of out.split('\x01')) {
       const record = rawRecord.replace(/^\r?\n/, '')
