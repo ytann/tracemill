@@ -65,7 +65,7 @@ export class ScoreEngine {
     }
     for (const a of axes) if (a.dropped === 'no-data' && a.missingReason) notes.push(a.missingReason)
     const reliability = input.axes.find((a) => a.axis === 'reliability')
-    if (reliability?.repeatsUnseen !== undefined) notes.push(`${UNSEEN_REPEATS} in ${reliability.repeatsUnseen} of ${reliability.n} tasks the log cannot show repeated steps, because an older version or agy wrote it. For Claude Code sessions, "backfill <project folder>" reads the transcripts again and adds what is missing.`)
+    if (reliability?.repeatsUnseen !== undefined) notes.push(`${UNSEEN_REPEATS} in ${reliability.repeatsUnseen} of ${reliability.n} tasks the log cannot show repeated steps (older version, or agy). For Claude Code, this adds them: backfill <project folder>`)
     if (axes.some((a) => a.againstUsual)) notes.push('Efficiency compares you with your own usual, so it is shown but does not change the grade.')
     if (unmeasured) {
       const why = success?.missingReason === undefined ? 'nothing in the log shows whether the work was right' : 'Success could not be worked out'

@@ -242,6 +242,8 @@ describe('a log that cannot show repeated steps says so', () => {
     two('T-2', 'aa')
     expect(note()).toContain('in 1 of 2 tasks')
     expect(note()).toContain('backfill <project folder>')
+    // the terminal cuts a notice at 200 characters
+    expect(note()!.length).toBeLessThan(180)
   })
   test('says nothing when every call has a hash, or when the calls are never compared', () => {
     two('T-1', 'aa')
