@@ -43,7 +43,7 @@ Below them:
 
 ## Score
 
-What this tells you: how well your sessions went across six areas, how the score is built, and how it sits beside public figures.
+What this tells you: how the work was done, across six areas, how the score is built, and how it sits beside public figures.
 
 ### Score
 
@@ -109,6 +109,10 @@ Weights by mode (each column sums to 100%; an unused area drops out and the rest
 | Quality | 30% | 20% | not used | 10% |
 
 Efficiency compares you with your own usual, so it is shown but has no weight in the grade; it counts only in "vs your usual".
+
+A score can have a number and no letter. That happens when nothing in the log shows whether the work was right, or when most tasks counted as done ended in a commit that no test, mark or check confirmed. A commit shows that work was saved, not that it was right. The Score page says which of the two it is.
+
+The score is about how the work was done. It does not tell you that the result is right: on 507 runs of 39 benchmark tasks with hidden tests, all with one small model, the higher score went to the better of two runs of the same task 52% of the time (range 46% to 59%), which is no better than a coin toss.
 
 Grades are fixed rules, not ranked against other people:
 
@@ -293,6 +297,56 @@ npx tracemill@beta compare <case> --by model [--sides a,b] [--only branch=main] 
 `gaps <case>` reads the logs you already have and lists three things: mistakes that came back in several tasks, sequences of steps you repeat, and steps that show up more with failed tasks than with finished ones. It uses no model. The last list shows what happens together, not what causes it. The contrast needs at least 10 failed and 10 finished tasks. `--json` prints everything.
 
 A failed step is named by its one-word reason where the logs have it (for example "the file was not read first"), and the likely gap is named to match.
+
+Each mistake also shows how often that kind of step fails, out of all the times it ran, with a range.
+
+`--order rate` puts the steps that fail most often first, smoothed so that one failure in one try does not come out on top; `--order expected` weighs that by how often the step is used. The default is `--order seen`: the mistakes that came back in the most tasks first.
+
+`--check order` tries the three orders on your own log: it ranks on the earlier tasks and looks at which order foretold more of the later failures.
+
+## What became of the work
+
+`outcomes <case> --repo <folder>` looks up the commits in your log in the project's git history: how many were taken back, how many are still in the branch, and how many of their lines are still there. Add what CI said with a file you make yourself:
+
+```
+gh run list --limit 200 --json headSha,conclusion,status > ci.json
+npx tracemill@beta outcomes <case> --repo . --ci ci.json
+```
+
+It only reads, and nothing leaves your machine. Lines that are gone may have been improved, so this does not say the work was wrong. The score does not use it. After a rebase or a squash a commit has a new id, and its lines are left out of the count.
+
+`checks <case>` lists the tasks that changed files after their last test run. Only edits made with the edit tools count as changes; a file changed by a shell command is not seen. It says when tests ran, not whether the work is right.
+
+## The locked list
+
+For work with many parts, you can write down the parts, each with a command that checks it. You approve the list and it locks. From then on, only a check that ran can mark an item as proven; nobody can just say so.
+
+```json
+{ "items": [
+  { "id": "parser", "title": "Reads dates", "check": "bun test src/parser", "files": ["src/parser.ts"], "checkFiles": ["src/parser.spec.ts"], "needs": [] },
+  { "id": "import", "title": "Imports a file", "check": "bun test src/import", "files": ["src/import.ts"], "checkFiles": [], "needs": ["parser"] }
+] }
+```
+
+```
+npx tracemill@beta list <project> --folder . --draft items.json
+npx tracemill@beta list <project> --folder . --approve
+npx tracemill@beta list <project> --folder . --next
+npx tracemill@beta list <project> --folder . --submit parser
+npx tracemill@beta list <project> --folder . --finish
+```
+
+- **Approve** shows every command that will be run, the files behind it, and whether those changed since you last approved. It asks you to type the project name. It needs a terminal, so a name sent through a pipe is refused.
+- **Next** gives an item to whoever asks and holds it for 30 minutes. **Submit** runs its check, for at most 10 minutes. Set `reservationMinutes` and `checkMinutes` in the file to change that.
+- An item goes **stale** when a file it names changes, or when an item it needs is no longer proven.
+- **Finish** runs every check again on one version of the project. The list is complete only when all of them pass there. One more change and it is not complete any more.
+- **Assume** lets you sign an item off without a check. **Block** says why an item cannot go on.
+- An agent may add an item or change a check, but neither is run until you approve it.
+- `--mcp` offers the same calls to an agent as an MCP server. Approving and signing off are not among them.
+
+This keeps an honest agent honest; it is not a lock against a dishonest one. An agent that can run any command as you can also fake a terminal or edit the record. Files that git ignores are not looked at, unless an item names them. If a check starts a program that goes on after it, that program is not always stopped.
+
+The folder must be a git project. A check should not write files that git does not ignore, or the final run does not count. A check that both passed and failed on one version proves nothing there. The checks are only as good as you write them: a list can be complete and the work still wrong. The record is in `~/.claude/pipeline/lists/`.
 
 ## Guards: rules tried on past sessions
 

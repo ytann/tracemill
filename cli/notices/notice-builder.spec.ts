@@ -18,7 +18,7 @@ const HOUR = 3_600_000
 let seq = 0
 const event = (task: number, over: Partial<ProcessEvent>): ProcessEvent => ({
   v: 1, id: `e${++seq}`, ts: MONDAY - 1000 * HOUR + task * HOUR + seq, run_id: 'r', session_id: 's1', task_id: `t${task}`, case: 'app', stage: 'Build',
-  event_type: 'tool_call', raw_tool: 'Bash', command_head: 'bun', command_sub: 'test', file_paths: [], actor: { kind: 'main' }, intent: '', outcome: { status: 'ok' },
+  event_type: 'tool_call', raw_tool: 'Bash', command_head: 'bun', command_sub: 'test', file_paths: [], actor: { kind: 'main' }, intent: '', outcome: { status: 'ok', tests_passed: 1, tests_failed: 0 },
   tokens: { input: 1, output: 1, cache_read: 0, cache_write: 0 }, duration_ms: 1, commit_sha: '', source: 'live', approximate: false, ...over,
 })
 /** a task with `fails` failed test runs that then ends on a passing one, so it counts as finished */

@@ -58,7 +58,7 @@ test('a log without token counts is not measured, never 0%', async () => {
 
 test('wrong use says how, and an unknown task or goal changes nothing', async () => {
   await seed(HISTORIES['a clean feature']!())
-  for (const args of [[], ['demo', '--name', 'x'], ['demo', '--tasks', 's1/T-1'], ['demo', '--aside', 'a', '--keep', 'b'], ['demo', '--what'], ['demo', '--goal'], ['demo', '--aside', 's1/T-1,s1/T-1']]) {
+  for (const args of [[], ['demo', '--goal', 'g1', '--weights', 'input=1,output=5,cache-read=0.1,cache-write=1.25'], ['demo', '--name', 'x'], ['demo', '--tasks', 's1/T-1'], ['demo', '--aside', 'a', '--keep', 'b'], ['demo', '--what'], ['demo', '--goal'], ['demo', '--aside', 's1/T-1,s1/T-1']]) {
     expect(await TokensCommand.run(args, env()), args.join(' ')).toBe(2)
   }
   err = []
@@ -136,4 +136,74 @@ test('a goal the user named can be taken back', async () => {
   expect(err.at(-1)).toBe('You named no goal "Other". You named: "Totals". Nothing was changed.')
   expect(await run('--unname', 'totals')).toContain('is no longer a goal of yours')
   expect(await run()).toBe(before)
+})
+
+test('shows all token kinds, agent rows when 2 or more, and the price-list hint without --weights', async () => {
+  const h = new MadeUpHistory()
+  h.ask('update invoice layout')
+    .edit('src/a.ts', 200, 'reached', { tokens: { input: 100, output: 200, cache_read: 1000, cache_write: 400 } })
+    .read('src/b.ts', 100, 'reached', { actor: { kind: 'agent', agent_type: 'Explore' }, tokens: { input: 50, output: 100, cache_read: 300, cache_write: 50 } })
+    .commit()
+  await seed(h)
+  const text = await run()
+  expect(text).toContain('All tokens')
+  expect(text).toContain('Read again from cache')
+  expect(text).toContain('Written to cache')
+  expect(text).toContain('New input')
+  expect(text).toContain('Written by the model')
+  expect(text).toContain('main')
+  expect(text).toContain('Explore')
+  expect(text).toContain('Tokens of each kind cost different amounts. Add --weights input=..,output=..,cache-read=..,cache-write=.. from your price list to see where the cost is.')
+  const data = JSON.parse(await run('--json'))
+  expect(data.bill).toEqual({
+    total: { who: 'total', input: 150, output: 300, cacheRead: 1300, cacheWrite: 450 },
+    rows: [
+      { who: 'main', input: 100, output: 200, cacheRead: 1000, cacheWrite: 400 },
+      { who: 'Explore', input: 50, output: 100, cacheRead: 300, cacheWrite: 50 },
+    ],
+    weighted: null,
+  })
+})
+
+test('shows weighted shares with --weights and rejects bad --weights with code 2', async () => {
+  const h = new MadeUpHistory()
+  h.ask('update invoice layout')
+    .edit('src/a.ts', 200, 'reached', { tokens: { input: 100, output: 200, cache_read: 1000, cache_write: 400 } })
+    .commit()
+  await seed(h)
+  const text = await run('--weights', 'input=1,output=5,cache-read=0.1,cache-write=1.25')
+  expect(text).toContain('Weighted share')
+  expect(text).toContain('59%') // 1000 / 1700 output
+  expect(text).toContain('29%') // 500 / 1700 cache write
+  expect(text).not.toContain('Add --weights')
+  const data = JSON.parse(await run('--weights', 'input=1,output=5,cache-read=0.1,cache-write=1.25', '--json'))
+  expect(data.bill.weighted.shares.output).toBeCloseTo(1000 / 1700, 12)
+  expect(data.bill.weighted.weights).toEqual({ input: 1, output: 5, cacheRead: 0.1, cacheWrite: 1.25 })
+  for (const bad of ['input=1', 'input=-1,output=5,cache-read=0.1,cache-write=1.25', 'input=0,output=0,cache-read=0,cache-write=0', 'input=x,output=5,cache-read=0.1,cache-write=1.25']) {
+    err = []
+    expect(await TokensCommand.run(['demo', '--weights', bad], env()), bad).toBe(2)
+  }
+})
+
+test('handles output-only logs without showing cache shares as 0%, and no-token logs as not measured', async () => {
+  await seed(HISTORIES['a clean feature']!())
+  const text = await run()
+  expect(text).toContain('The log holds no cache counts')
+  expect(text).not.toMatch(/Read again from cache.*0%/)
+  expect(text).not.toMatch(/Written to cache.*0%/)
+  await seed(HISTORIES['no tokens recorded']!())
+  const none = await run()
+  expect(none).toContain('All tokens')
+  expect(none.toLowerCase()).toContain('not measured')
+  expect(JSON.parse(await run('--json')).bill).toEqual({ total: null, rows: [], weighted: null })
+})
+
+test('cleans agent type names from logs before printing', async () => {
+  const h = new MadeUpHistory()
+  h.ask('check log safety')
+    .edit('src/a.ts', 50, 'reached', { tokens: { input: 10, output: 50, cache_read: 100, cache_write: 0 } })
+    .read('src/b.ts', 50, 'reached', { actor: { kind: 'agent', agent_type: 'Bad\u001b[2JAgent' }, tokens: { input: 10, output: 50, cache_read: 100, cache_write: 0 } })
+    .commit()
+  await seed(h)
+  expect(await run()).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f]/)
 })

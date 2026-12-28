@@ -2,7 +2,7 @@ import { join } from 'node:path'
 
 import { EventLine } from '../../hooks/process/event'
 import { BudgetedIngest, type IngestStatus } from '../trajectory/budgeted-ingest'
-import { JsonlIngestor } from '../trajectory/jsonl-ingestor'
+import { IngestorFactory } from '../trajectory/ingestor-factory'
 import { FailureReporter } from '../monitoring/failure-reporter'
 import { StatusFile } from '../trajectory/status-file'
 import { SqliteTrajectoryStore } from '../trajectory/sqlite-trajectory-store'
@@ -34,15 +34,19 @@ export class IngestCommand {
     const reporter = new FailureReporter(env.pipelineDir, env.now)
 
     const existing = await IngestCommand.readStatus(env, statusPath)
-    if (existing && existing.state === 'running' && existing.pid > 0 && isAlive(existing.pid)) {
+    if (existing && existing.state === 'running' && existing.pid > 0 && !IngestCommand.handedOver(existing.pid) && isAlive(existing.pid)) {
       env.out(`an import is already running (${existing.filesDone} of ${existing.filesTotal} files)`)
       return 0
     }
 
+    if (rootFlag !== undefined && (await env.files.list(rootFlag)).length === 0) {
+      env.err(`No logs in ${rootFlag}.`)
+      return 1
+    }
     const store = new SqliteTrajectoryStore()
     try {
       store.open(dbPath)
-      const ingestor = new JsonlIngestor(env.files, store, eventsRoot)
+      const ingestor = IngestorFactory.create({ files: env.files, eventsRoot, pipelineDir: env.pipelineDir }, store)
 
       if (wait) {
         const startedAt = env.now()
@@ -131,6 +135,11 @@ export class IngestCommand {
     } catch {
       return null
     }
+  }
+
+  /** the mark this process was started to go on from: set by the import that started it, or already with this process's own number */
+  private static handedOver(pid: number): boolean {
+    return pid === process.pid || pid === process.ppid
   }
 
   private static defaultIsAlive(pid: number): boolean {

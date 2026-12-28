@@ -1,5 +1,5 @@
-/** `before` is the operator in front: '' for the first, then '&&', '||', '|', '&' or ';' (also for a new line) */
-export interface ShellPart { before: string; text: string }
+/** `before` is the operator in front: '' for the first, then '&&', '||', '|', '&' or ';' (also for a new line); `background` on the last part when the command ends in `&` */
+export interface ShellPart { before: string; text: string; background?: true }
 
 /** splits a shell command into its simple commands; quoted text, substitutions and heredoc bodies are blanked */
 export class ShellChain {
@@ -7,9 +7,11 @@ export class ShellChain {
     const out: ShellPart[] = []
     let before = ''
     let text = ''
+    let closedBy = ''
     const end = (next: string): void => {
       const t = text.trim()
       if (t !== '') out.push({ before, text: t })
+      if (t !== '' || next !== '') closedBy = next
       // `a &&` then a new line: the stronger operator stays
       if (t !== '' || before === '') before = out.length === 0 ? '' : next
       text = ''
@@ -48,6 +50,8 @@ export class ShellChain {
       }
     }
     end('')
+    const last = out[out.length - 1]
+    if (closedBy === '&' && last !== undefined) last.background = true
     return out
   }
 

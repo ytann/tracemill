@@ -20,6 +20,8 @@ export interface TaskFacts {
   failedSteps: number
   /** identical to the counted step before it, and not failed */
   repeatedSteps: number
+  /** the log holds no hash for some of the calls, so a repeat among them cannot be seen; absent means no */
+  repeatsUnseen?: boolean
   /** distinct steps with failure_mode_id loop or rework */
   unfocusedSteps: number
   /** tokens_in + tokens_out, cache excluded */
@@ -33,9 +35,11 @@ export interface TaskFacts {
   /** git revert or git restore steps */
   reverts: number
   finalTests: 'pass' | 'fail' | 'none'
+  /** the last test run ended ok but the log holds no count, so nobody can say whether the tests passed; absent means no */
+  testsUnclear?: boolean
   /** the task's session has at least one user_prompt step */
   signalsRecorded: boolean
-  /** the task's project has at least one commit step or test result, whole project */
+  /** the task's project has at least one commit step or counted test result, whole project */
   resultsRecorded?: boolean
   /** the task's project has at least one commit step, whole project */
   commitsRecorded?: boolean

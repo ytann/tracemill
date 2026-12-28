@@ -1,3 +1,4 @@
+import { Database } from 'bun:sqlite'
 import { afterEach, beforeEach, expect, test } from 'bun:test'
 import { mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -58,6 +59,38 @@ test('ingest on a small tree prints progress and exits 0', async () => {
   expect(out.some((l) => l.includes('ingest: 1 of 1 files (100%)'))).toBe(true)
   const status = JSON.parse((await files.read(join(pipelineDir, 'ingest-status.json')))!)
   expect(status.state).toBe('done')
+})
+
+function rowsIn(table: 'session' | 'task'): number {
+  const db = new Database(join(pipelineDir, 'trajectories.db'), { readonly: true })
+  try {
+    return (db.query(`SELECT count(*) AS n FROM ${table}`).get() as { n: number }).n
+  } finally {
+    db.close()
+  }
+}
+
+for (const args of [[], ['--wait']]) {
+  test(`ingest ${args.join(' ')} fills the sessions and tasks too, also from a folder given with --root`, async () => {
+    const other = join(dir, 'other-events')
+    await files.write(join(other, 'demo', 's1.jsonl'), [0, 1, 2].map((i) => `${EventLine.serialize(sampleEvent(i))}\n`).join(''))
+    expect(await IngestCommand.run([...args, '--root', other], makeEnv(), { spawnRest: () => 12345 })).toBe(0)
+    expect([rowsIn('session'), rowsIn('task')]).toEqual([1, 1])
+  })
+}
+
+for (const [who, pid] of [['the process that hands over', process.ppid], ['this process itself', process.pid]] as const) {
+  test(`the import that goes on in the background is not stopped by the mark of ${who}`, async () => {
+    await files.write(join(eventsRoot, 'demo', 's1.jsonl'), `${EventLine.serialize(sampleEvent(0))}\n`)
+    await files.write(join(pipelineDir, 'ingest-status.json'), JSON.stringify({ state: 'running', pid, startedAt: 1, updatedAt: 2, filesDone: 0, filesTotal: 1, message: 'continuing in background' }))
+    expect(await IngestCommand.run(['--wait'], makeEnv(), { isAlive: () => true })).toBe(0)
+    expect([rowsIn('session'), rowsIn('task')]).toEqual([1, 1])
+  })
+}
+
+test('a folder without logs is an error with --root, and marks nothing as done', async () => {
+  expect(await IngestCommand.run(['--wait', '--root', join(dir, 'no-such-folder')], makeEnv())).toBe(1)
+  expect(err.join('\n')).toContain('no-such-folder')
 })
 
 test('live pid in status file prints already running and exits 0 without starting a second run', async () => {

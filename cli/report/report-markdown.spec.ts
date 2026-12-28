@@ -159,6 +159,7 @@ describe('ReportMarkdown', () => {
     expect(md).toStartWith('# Process report: shop')
     expect(md).toContain('78')
     expect(md).toContain('Grade: B')
+    expect(md).toContain('The score says how the work was done, not whether the result is right.')
     expect(md).toContain('build')
     expect(md).toContain('Your Claude (Haiku)')
     expect(md).toContain('Confidence: normal')

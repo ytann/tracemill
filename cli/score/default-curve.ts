@@ -14,7 +14,8 @@ const ANCHORS: Record<AxisId, [number, number, number]> = {
 }
 
 export class DefaultCurve implements ReferenceCurve {
-  readonly version = 'default-1'
+  /** 2: same anchors, but a test run without a count, a call with other arguments and a copied session no longer count as they did */
+  readonly version = 'default-2'
   readonly kind = 'default' as const
   readonly mode: TaskMode | 'all' | null = null
 

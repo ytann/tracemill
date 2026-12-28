@@ -5,7 +5,7 @@ import { DefaultCurve } from './default-curve'
 
 test('version and kind', () => {
   const c = new DefaultCurve()
-  expect(c.version).toBe('default-1')
+  expect(c.version).toBe('default-2')
   expect(c.kind).toBe('default')
   expect(c.mode).toBeNull()
 })

@@ -8,7 +8,7 @@ const ev = (over: Partial<ProcessEvent>): ProcessEvent => ({
   id: `e${++n}`, ts: n, session_id: 's', task_id: 't1', event_type: 'tool_call', raw_tool: 'Bash', command_head: '', command_sub: '',
   actor: { kind: 'main' }, outcome: { status: 'ok' }, ...over,
 }) as ProcessEvent
-const test_ = (status: 'ok' | 'fail', task = 't1'): ProcessEvent => ev({ task_id: task, command_head: 'bun', command_sub: 'test', outcome: { status } })
+const test_ = (status: 'ok' | 'fail', task = 't1'): ProcessEvent => ev({ task_id: task, command_head: 'bun', command_sub: 'test', outcome: status === 'ok' ? { status, tests_passed: 1, tests_failed: 0 } : { status } })
 
 describe('SideSignals', () => {
   test('step-ins are corrections, permission prompts and questions', () => {
@@ -35,6 +35,8 @@ describe('SideSignals', () => {
       // failed then passed: the final test is a pass
       test_('fail', 'fixed'), test_('ok', 'fixed'),
       test_('ok', 'broken'), test_('fail', 'broken'),
+      // failed, then a run without a count: not known, so not counted
+      test_('fail', 'open'), ev({ task_id: 'open', command_head: 'bun', command_sub: 'test' }),
     ]
     expect(SideSignals.of(events).qualitySignals).toBe(4)
   })

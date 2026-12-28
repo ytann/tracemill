@@ -1,5 +1,5 @@
 import { EventLine } from '../event'
-import { ShellChain } from '../shell-chain'
+import { ShellChain, type ShellPart } from '../shell-chain'
 import type { GuardCall } from './guard-history'
 
 /** words in front of the command that is really run: `timeout 60 bun test`, `then git commit` */
@@ -7,7 +7,8 @@ const WRAPPERS = /^(?:(?:then|do|else|if|while|!|\{|time|command|exec|nohup)\s+|
 const MODULE = /^(?:python[\d.]*|uv\s+run|poetry\s+run)\s+(?:-m\s+)?(?=pytest\b)/
 const SCRIPT = /^(bun|npm)\s+run\s+(?=test(?:\s|$))/
 
-export interface GuardStep { step: Omit<GuardCall, 'ok'>; before: string }
+/** `hidden`: the result of the chain does not say how this step went: `! bun test` turns it round, `bun test &` does not wait for it */
+export interface GuardStep { step: Omit<GuardCall, 'ok'>; before: string; hidden?: 'turned' | 'background' }
 
 /** git's own options before its command: `git -C dir commit`, `git --no-pager commit` */
 const GIT_OPTIONS = /(\bgit)(?:\s+(?:-[Cc]\s+\S+|--?[\w-]+(?:=\S+)?))+(?=\s)/
@@ -21,9 +22,14 @@ export class GuardSteps {
       return [{ step: { tool, head: '', sub: '', files: path === undefined ? [] : [path] }, before: '' }]
     }
     return ShellChain.parts(fields.command)
-      .map((p) => ({ text: GuardSteps.plain(p.text), before: p.before }))
-      .map((p) => ({ step: { tool, head: EventLine.commandHead(p.text), sub: EventLine.commandSub(p.text), files: [] }, before: p.before }))
+      .map((p) => ({ text: GuardSteps.plain(p.text), before: p.before, hidden: GuardSteps.hidden(p) }))
+      .map((p) => ({ step: { tool, head: EventLine.commandHead(p.text), sub: EventLine.commandSub(p.text), files: [] }, before: p.before, ...(p.hidden === null ? {} : { hidden: p.hidden }) }))
       .filter((s) => s.step.head !== '' && s.step.head !== 'cd')
+  }
+
+  private static hidden(p: ShellPart): GuardStep['hidden'] | null {
+    if (p.background) return 'background'
+    return /(?:^|\s)!\s/.test(WRAPPERS.exec(p.text)?.[0] ?? '') ? 'turned' : null
   }
 
   private static plain(command: string): string {

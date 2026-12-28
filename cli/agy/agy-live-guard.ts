@@ -1,3 +1,4 @@
+import { ErrorKinds } from '../../hooks/process/error-kind'
 import type { FileStore } from '../../hooks/process/file-store'
 import { GuardFile, type LiveGuard } from '../../hooks/process/guard/guard-file'
 import { GuardRecorder } from '../../hooks/process/guard/guard-recorder'
@@ -72,11 +73,13 @@ export class AgyLiveGuard {
     const turn = call === null ? null : await this.open(payload)
     if (call === null || turn === null) return
     const ok = call.outcome(payload.error, payload.result)
-    if (ok !== null) await turn.log.add({ t: 'ran', calls: turn.rules.after(call.tool, call.input, AGENT, ok) })
+    const text = [payload.error, payload.result].filter((v): v is string => typeof v === 'string' && v !== '').join('\n')
+    const error = ok === false ? ErrorKinds.of(text, false) : undefined
+    if (ok !== null) await turn.log.add({ t: 'ran', calls: turn.rules.after(call.tool, call.input, AGENT, ok, error) })
     const waiting = AgyLiveGuard.waiting(turn.past).find((p) => p.id === call.id)
     if (waiting === undefined) return
     await turn.log.add({ t: 'done', id: waiting.id })
-    await turn.record.add(this.deps.now(), waiting.tool, waiting.fired, ok)
+    await turn.record.add(this.deps.now(), waiting.tool, waiting.fired, ok, error)
   }
 
   /** before the model is called again: the hints not said yet go to it, as a tool's context does in Claude Code */

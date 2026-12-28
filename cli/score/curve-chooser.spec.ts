@@ -28,7 +28,7 @@ test('the grade always uses the default curve, however much history there is', (
   for (const [total, perMode] of [[20, 19], [30, 20], [500, 3]] as const) {
     const r = CurveChooser.choose(new FakeHistory(total, perMode))
     expect(r.curve.kind).toBe('default')
-    expect(r.curve.version).toBe('default-1')
+    expect(r.curve.version).toBe('default-2')
     expect(r.earlyEstimate).toBe(false)
     expect(r.finishedTotal).toBe(total)
   }

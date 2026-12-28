@@ -3,6 +3,7 @@ import type { ProcessEvent } from '../../hooks/process/event'
 import { FileTaskMarkStore } from '../judge/file-task-mark-store'
 import { JudgeText } from '../judge/judge-text'
 import { taskIdOf } from '../judge/task-mark'
+import { TokenBill, type PriceWeights, type TokenBillResult } from '../tokens/token-bill'
 import type { GoalTokens, ProofKind, TokenEfficiency, WasteReason } from '../tokens/token-efficiency'
 import { TokenEfficiencyMeter } from '../tokens/token-efficiency-meter'
 import { TokenGoalStore } from '../tokens/token-goal-store'
@@ -12,16 +13,17 @@ import { CaseData } from './case-data'
 import type { CliEnv } from './cli-env'
 
 const USAGE = [
-  'usage: tokens <case> [--goal <name>] [--json] [--root <eventsRoot>]',
+  'usage: tokens <case> [--goal <name>] [--weights <weights>] [--json] [--root <eventsRoot>]',
   '       tokens <case> --aside <task> | --keep <task>',
   '       tokens <case> --name "<goal>" --tasks <task,task> | --unname "<goal>"',
 ].join('\n')
+const WEIGHT_HINT = 'Tokens of each kind cost different amounts. Add --weights input=..,output=..,cache-read=..,cache-write=.. from your price list to see where the cost is.'
 const TOP = 8
 /** a range wider than this says little; then the log's own proofs are counted out */
 const WIDE = 0.6
 const RANGE = 'The low end is the output the log ties to a result that stood; the high end adds output that nothing ties to one and nothing shows to be in vain.'
 const ASIDE_TOP = 10
-const VALUES = new Set(['--root', '--goal', '--aside', '--keep', '--name', '--tasks', '--unname'])
+const VALUES = new Set(['--root', '--goal', '--weights', '--aside', '--keep', '--name', '--tasks', '--unname'])
 
 const WASTE: WasteReason[] = ['corrected', 'redone', 'failed', 'repeated', 'dropped']
 const PROOF: Record<ProofKind, string> = {
@@ -44,7 +46,15 @@ export class TokensCommand {
     const [name] = names
     const says = ['--aside', '--keep', '--name', '--unname'].filter((f) => flags.has(f))
     if (name === undefined || names.length !== 1 || says.length > 1 || flags.has('--name') !== flags.has('--tasks')) return TokensCommand.usage(env)
-    if (says.length > 0 && (json || flags.has('--goal'))) return TokensCommand.usage(env)
+    if (says.length > 0 && (json || flags.has('--goal') || flags.has('--weights'))) return TokensCommand.usage(env)
+    // one goal's answer has no bill to weigh
+    if (flags.has('--goal') && flags.has('--weights')) return TokensCommand.usage(env)
+    const weightsText = flags.get('--weights')
+    const weights = weightsText === undefined ? null : TokenBill.weights(weightsText)
+    if (weightsText !== undefined && weights === null) {
+      env.err(`Bad --weights value. Use: --weights input=1,output=5,cache-read=0.1,cache-write=1.25.\n${USAGE}`)
+      return 2
+    }
 
     const { config, warning } = await CaseData.config(env)
     if (warning !== null) env.err(warning)
@@ -91,7 +101,8 @@ export class TokensCommand {
       env.out(json ? JSON.stringify({ case: name, goal }, null, 2) : TokensCommand.goalText(goal).join('\n'))
       return 0
     }
-    env.out(json ? JSON.stringify({ case: name, ...result }, null, 2) : TokensCommand.text(name, result).join('\n'))
+    const bill = TokenBill.of(events, weights)
+    env.out(json ? JSON.stringify({ case: name, ...result, bill }, null, 2) : [...TokensCommand.text(name, result), ...TokensCommand.billText(bill, weights)].join('\n'))
     return 0
   }
 
@@ -189,6 +200,61 @@ export class TokensCommand {
       lines.push(`Put one back: tokens ${name} --keep ${TokensCommand.short(r.aside[0]!.taskId)}`)
     } else lines.push('', 'Nothing was left out as off topic.')
     if (p.taskIds.length > 0) lines.push(`Leave a task out: tokens ${name} --aside <task>, with a task id like ${TokensCommand.short(p.taskIds.at(-1)!)}`)
+    return lines
+  }
+
+  private static billText(bill: TokenBillResult, weights: PriceWeights | null): string[] {
+    const lines = ['', 'All tokens']
+    if (bill.total === null) {
+      lines.push('  Not measured: this log holds no token counts.')
+      return lines
+    }
+    const t = bill.total
+    const sum = t.input + t.output + t.cacheRead + t.cacheWrite
+    const noCache = t.cacheRead === 0 && t.cacheWrite === 0
+    const kind = (label: string, n: number, measured = true): string =>
+      measured
+        ? `  ${label.padEnd(23)}${TokensCommand.count(n)} (${TokenWords.percent(n / sum)})`
+        : `  ${label.padEnd(23)}not measured`
+    lines.push(
+      kind('Read again from cache', t.cacheRead, !noCache),
+      kind('Written to cache', t.cacheWrite, !noCache),
+      kind('New input', t.input),
+      kind('Written by the model', t.output),
+    )
+    if (noCache) lines.push('  The log holds no cache counts.')
+    if (bill.rows.length >= 2) {
+      const names = bill.rows.map((r) => JudgeText.clean(r.who, 40) || 'agent')
+      const pad = Math.max(...names.map((n) => n.length))
+      lines.push('', 'By agent type')
+      bill.rows.forEach((r, i) => {
+        const size = r.input + r.output + r.cacheRead + r.cacheWrite
+        const parts = noCache
+          ? `${TokensCommand.count(r.input)} input, ${TokensCommand.count(r.output)} written`
+          : `${TokensCommand.count(r.cacheRead)} read from cache, ${TokensCommand.count(r.cacheWrite)} written to cache, ${TokensCommand.count(r.input)} input, ${TokensCommand.count(r.output)} written`
+        lines.push(`  ${names[i]!.padEnd(pad)}  ${TokensCommand.count(size)} (${TokenWords.percent(size / sum)}): ${parts}`)
+      })
+    }
+    if (weights === null) {
+      lines.push('', WEIGHT_HINT)
+    } else if (bill.weighted === null) {
+      lines.push('', 'Weighted share', '  Not measured: no tokens in this log have a weight above 0.')
+    } else {
+      const s = bill.weighted.shares
+      const w = bill.weighted.weights
+      const row = (label: string, share: number, n: number, weight: number, measured = true): string =>
+        measured
+          ? `  ${label.padEnd(23)}${TokenWords.percent(share)} (${TokensCommand.count(n)} tokens, weight ${weight})`
+          : `  ${label.padEnd(23)}not measured`
+      lines.push(
+        '',
+        `Weighted share (input=${w.input}, output=${w.output}, cache-read=${w.cacheRead}, cache-write=${w.cacheWrite})`,
+        row('Read again from cache', s.cacheRead, t.cacheRead, w.cacheRead, !noCache),
+        row('Written to cache', s.cacheWrite, t.cacheWrite, w.cacheWrite, !noCache),
+        row('New input', s.input, t.input, w.input),
+        row('Written by the model', s.output, t.output, w.output),
+      )
+    }
     return lines
   }
 

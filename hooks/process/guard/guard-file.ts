@@ -34,6 +34,17 @@ export class GuardFile {
     return [...out.values()]
   }
 
+  /** true when `parse` leaves nothing out: only then may the file be written anew */
+  static whole(text: string | null): boolean {
+    if (text === null) return true
+    try {
+      const file = JSON.parse(text) as { v?: unknown; guards?: unknown } | null
+      return typeof file === 'object' && file !== null && file.v === 1 && Array.isArray(file.guards) && file.guards.length === GuardFile.parse(text).length
+    } catch {
+      return false
+    }
+  }
+
   static text(guards: LiveGuard[]): string {
     return `${JSON.stringify({ v: 1, guards }, null, 2)}\n`
   }

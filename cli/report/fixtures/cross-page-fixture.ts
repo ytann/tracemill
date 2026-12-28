@@ -80,7 +80,7 @@ export class CrossPageFixture {
     }
     const next = (id: string, over: Record<string, unknown>): ProcessEvent => {
       ts += 20_000
-      return { ...base, id: `c${s}-${t}-${id}`, ts, event_type: 'tool_call', raw_tool: 'Bash', command_head: 'bun', command_sub: 'test', outcome: { status: 'ok' }, duration_ms: 10_000, ...over } as unknown as ProcessEvent
+      return { ...base, id: `c${s}-${t}-${id}`, ts, event_type: 'tool_call', raw_tool: 'Bash', command_head: 'bun', command_sub: 'test', outcome: { status: 'ok', tests_passed: 1, tests_failed: 0 }, duration_ms: 10_000, ...over } as unknown as ProcessEvent
     }
     const list = [next('ask', { event_type: 'user_prompt', raw_tool: '', command_head: '', command_sub: '', prompt_tag: 'new_request', intent: `fix part ${s}.${t}`, duration_ms: 0 })]
     for (let i = 0; failing && i < 3; i++) {

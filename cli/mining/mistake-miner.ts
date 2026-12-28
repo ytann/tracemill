@@ -66,7 +66,7 @@ export class MistakeMiner {
   private static addTask(acc: Map<string, Acc>, t: Trace): void {
     const events = MistakeMiner.joined([...t.events].sort((a, b) => a.ts - b.ts))
     const prefix = [0]
-    for (const e of events) prefix.push(prefix[prefix.length - 1] + e.tokens.input + e.tokens.output)
+    for (const e of events) prefix.push(prefix[prefix.length - 1] + Math.max(0, e.tokens.input) + Math.max(0, e.tokens.output))
     const hits = MistakeMiner.hits(events)
     const byKey = new Map<string, Hit[]>()
     for (const h of hits) {

@@ -95,7 +95,10 @@ export class BudgetedIngest {
           : this.o.budgetMs * 2
         const estSec = Math.max(1, Math.round(projectedMs / 1000))
         const childPid = this.o.spawnRest()
-        const status = await writeStatus('running', childPid, 'continuing in background')
+        const status = statusOf('running', childPid, 'continuing in background')
+        // a quick child may have written its own mark already: that one is newer
+        const now = await this.o.files.read(this.o.statusPath)
+        if (now === null || (JSON.parse(now) as IngestStatus).pid !== childPid) await file.write(JSON.stringify(status))
         this.o.print(
           `first import is large: about ${estSec} s in all; it continues in the background (${filesDone} of ${filesTotal} files so far). Run "bun cli/main.ts ingest" to see progress.`,
         )
