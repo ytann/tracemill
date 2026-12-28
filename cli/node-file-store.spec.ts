@@ -140,6 +140,22 @@ test('node file store: a write is swapped in whole: a link stays a link, nothing
   expect(readFileSync(join(dir, 'real.json'), 'utf8')).toMatch(/^text/)
 })
 
+test('node file store: writes at the same moment do not fail each other, through a link too', async () => {
+  const store = new NodeFileStore()
+  const dir = join(root, 'race')
+  await store.write(join(dir, 'sub', 'real.json'), 'old')
+  symlinkSync(join('sub', 'real.json'), join(dir, 'link.json'))
+  symlinkSync('link.json', join(dir, 'twice.json'))
+  symlinkSync('sub', join(dir, 'folder'))
+  symlinkSync(join('..', 'link.json'), join(dir, 'sub', 'up.json'))
+  const paths = ['sub/real.json', 'link.json', 'twice.json', 'folder/real.json', 'folder/up.json'].map((p) => join(dir, p))
+  for (let round = 0; round < 40; round++) await Promise.all(Array.from({ length: 25 }, (_, i) => store.write(paths[i % paths.length]!, `text ${i}`)))
+  expect(readFileSync(join(dir, 'sub', 'real.json'), 'utf8')).toMatch(/^text \d+$/)
+  expect(readdirSync(dir).sort()).toEqual(['folder', 'link.json', 'sub', 'twice.json'])
+  expect(readdirSync(join(dir, 'sub')).sort()).toEqual(['real.json', 'up.json'])
+  for (const p of ['link.json', 'twice.json', 'sub/up.json']) expect(lstatSync(join(dir, p)).isSymbolicLink()).toBe(true)
+})
+
 test('node file store: a log line that was cut short stays alone, other files are only added to, a file is no folder', async () => {
   const store = new NodeFileStore()
   const log = join(root, 'cut.jsonl')

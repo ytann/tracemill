@@ -1,10 +1,11 @@
 import { gunzipSync, gzipSync } from 'node:zlib'
 import * as fs from 'node:fs/promises'
-import { dirname } from 'node:path'
+import { dirname, resolve } from 'node:path'
 
 import type { FileStore } from '../hooks/process/file-store'
 
 const MISSING = 'ENOENT'
+const LINKS_MAX = 40
 /** what the store creates holds prompts and commands: for its owner only */
 const DIR_MODE = 0o700
 const FILE_MODE = 0o600
@@ -47,6 +48,17 @@ export class NodeFileStore implements FileStore {
     }
   }
 
+  /** the file a link leads to. Not realpath on the file itself: when another write swaps it at that moment, Bun answers with a path that does not exist */
+  private static async end(path: string): Promise<string> {
+    let at = path
+    for (let i = 0; i < LINKS_MAX; i++) {
+      const to = await fs.readlink(at).catch(() => null)
+      if (to === null) return at
+      at = resolve(await fs.realpath(dirname(at)), to)
+    }
+    throw new Error(`${path} goes through too many links.`)
+  }
+
   async write(path: string, text: string): Promise<void> {
     await fs.mkdir(dirname(path), { recursive: true, mode: DIR_MODE })
     const old = await fs.stat(path).catch(() => null)
@@ -56,7 +68,7 @@ export class NodeFileStore implements FileStore {
       return
     }
     // written beside it and swapped in, so a crash half way leaves the old file whole; a link stays a link
-    const real = old === null ? path : await fs.realpath(path)
+    const real = old === null ? path : await NodeFileStore.end(path)
     if (old !== null) await fs.access(real, fs.constants.W_OK)
     const temp = `${real}.${process.pid}-${++NodeFileStore.writes}.tmp`
     try {

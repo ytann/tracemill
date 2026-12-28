@@ -67,6 +67,8 @@ export class SqliteTrajectoryStore implements TrajectoryStore {
       mkdirSync(dirname(path), { recursive: true, mode: DIR_MODE })
       if (!existsSync(path)) closeSync(openSync(path, 'a', FILE_MODE))
       this.db = new ClosingDatabase(path, { create: true })
+      // another import may be writing
+      this.db.run('PRAGMA busy_timeout = 5000')
       // migrate before switching to WAL: a newer database must stay byte-for-byte unchanged
       new ForwardMigrator().migrate(this.db)
       this.attach(this.db)

@@ -27,7 +27,8 @@ export class SessionEventReader {
   }
 
   static folderOf(caseName: string): string {
-    return caseName.replace(/[^A-Za-z0-9._-]/g, '_')
+    const safe = caseName.replace(/[^A-Za-z0-9._-]/g, '_')
+    return /^\.*$/.test(safe) ? '_' : safe
   }
 
   static sessionOf(fileName: string): string | null {
