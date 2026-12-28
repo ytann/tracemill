@@ -11,7 +11,7 @@ function ev(task: string, over: Partial<ProcessEvent>): ProcessEvent {
   n += 1
   return { id: `s:${n}`, ts: n * 1000, session_id: 's', task_id: task, event_type: 'tool_call', raw_tool: 'Read', command_head: '', command_sub: '', file_paths: [], outcome: { status: 'ok' }, ...over } as ProcessEvent
 }
-const test_ = (task: string, status: 'ok' | 'fail') => ev(task, { raw_tool: 'Bash', command_head: 'bun', command_sub: 'test', outcome: { status } })
+const test_ = (task: string, status: 'ok' | 'fail') => ev(task, { raw_tool: 'Bash', command_head: 'bun', command_sub: 'test', outcome: status === 'ok' ? { status, tests_passed: 1, tests_failed: 0 } : { status } })
 const commit = (task: string) => ev(task, { event_type: 'commit', raw_tool: '' })
 const correction = (task: string) => ev(task, { event_type: 'user_prompt', raw_tool: '', prompt_tag: 'correction' })
 const of = (events: ProcessEvent[]) => TaskEndings.of(events, mapper).get('s/T')

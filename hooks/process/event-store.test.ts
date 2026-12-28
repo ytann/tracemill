@@ -136,3 +136,9 @@ test('damaged lines are said with their number; a last line still being written 
   expect(await store(files, warnings).readCase('demo')).toEqual([])
   expect(warnings).toEqual(['2 damaged lines in the logs of demo: skipped, so counts can be too low'])
 })
+
+test('a project name of dots does not lead out of the logs folder', async () => {
+  const files = new MemoryFileStore()
+  await files.write('/secret.jsonl', `${JSON.stringify(event())}\n`)
+  for (const name of ['.', '..', '...']) expect(await store(files).readCase(name)).toEqual([])
+})

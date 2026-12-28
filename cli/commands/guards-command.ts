@@ -46,7 +46,13 @@ export class GuardsCommand {
       return 2
     }
     const path = GuardFile.path(env.pipelineDir, name)
-    const live = GuardFile.parse(await env.files.read(path))
+    const text = await env.files.read(path)
+    const live = GuardFile.parse(text)
+    if (!GuardFile.whole(text)) {
+      const changes = ['--watch', '--on', '--off'].some((f) => args.includes(f))
+      env.err(`${path} holds something that this version cannot read. Such a rule does nothing.${changes ? ' Nothing was changed, so that it is not lost: put the file right or move it away first.' : ''}`)
+      if (changes) return 1
+    }
     const off = a.flag('--off')
     if (off !== undefined) return GuardsCommand.switchOff(off, live, name, path, env)
     const { config, warning } = await CaseData.config(env)

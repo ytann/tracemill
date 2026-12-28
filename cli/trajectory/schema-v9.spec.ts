@@ -14,8 +14,8 @@ test('version 9 clears the cost marks of a version 8 database and keeps the othe
   m.db.run("UPDATE step SET failure_mode_id = 'loop' WHERE id = 'k2'")
   m.db.run('PRAGMA user_version = 8')
   // migrates on to the latest version
-  expect(new ForwardMigrator().migrate(m.db)).toBe(11)
-  expect(ForwardMigrator.latest()).toBe(11)
+  expect(new ForwardMigrator().migrate(m.db)).toBe(12)
+  expect(ForwardMigrator.latest()).toBe(12)
   const marks = m.db.query("SELECT id, failure_mode_id FROM step WHERE id IN ('k1', 'k2') ORDER BY id").all()
   expect(marks).toEqual([{ id: 'k1', failure_mode_id: '' }, { id: 'k2', failure_mode_id: 'loop' }])
 })

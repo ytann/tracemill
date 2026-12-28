@@ -34,7 +34,7 @@ export const METHOD_STEPS: Array<{ num: string; title: string; body: string }> =
   { num: '1', title: 'Measure', body: 'We count what happened: repeated failing steps, failures, tokens, tests.' },
   { num: '2', title: 'Compare', body: 'Each number is placed on a fixed scale: a typical result is 70, a strong one 90. Your own usual is shown beside it.' },
   { num: '3', title: 'Weight', body: 'Six areas. How much each counts depends on the kind of work.' },
-  { num: '4', title: 'Add up', body: 'The areas add to one score out of 100.' },
+  { num: '4', title: 'Add up', body: 'The areas add to one score out of 100. It says how the work was done, not whether the result is right.' },
 ]
 
 export const METHOD_IDEAS: Array<{ title: string; body: string }> = [
@@ -141,8 +141,8 @@ export const SCORE_WORDS = {
 
   /** what each area is computed from, in the words of its measure (cli/score/*-measure.ts) */
   measuredFrom: {
-    success: 'Success: the share of tasks that were done. Your own mark decides first, then the logs (a commit, or passing tests where commits are not recorded), then a judge that passed your test.',
-    reliability: 'Reliability: the share of steps that neither failed nor repeated a failing step.',
+    success: 'Success: the share of tasks that were done. Your own mark decides first, then the logs (a commit, or passing tests where commits are not recorded; a test run counts as passed only when the log holds a count of passed tests), then a judge that passed your test.',
+    reliability: 'Reliability: the share of steps that neither failed nor made the same call again. Logs from before 1.0.1-beta.2 cannot show a repeated call.',
     focus: 'Focus: the share of steps not in a repeated failing step or redone work.',
     efficiency: 'Efficiency: tokens and time per task against your usual; shown, but not counted in the score, because it compares you only with yourself.',
     autonomy: 'Autonomy: steps for each time you stepped in (a correction, a permission prompt or a question), all tasks pooled.',

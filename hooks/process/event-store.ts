@@ -106,7 +106,9 @@ export class EventStore {
   }
 
   private dir(caseName: string): string {
-    return `${this.o.root}/${caseName.replace(/[^A-Za-z0-9._-]/g, '_')}`
+    const safe = caseName.replace(/[^A-Za-z0-9._-]/g, '_')
+    // a name of dots alone would lead out of the logs folder
+    return `${this.o.root}/${/^\.*$/.test(safe) ? '_' : safe}`
   }
 
   private fail(e: unknown): void {

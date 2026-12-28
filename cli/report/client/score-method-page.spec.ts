@@ -171,8 +171,8 @@ describe('ScoreMethodPage', () => {
 test('the method says, for each area, what it is measured from', () => {
   const text = renderAt('#score/method').textContent
   for (const line of [
-    'Success: the share of tasks that were done. Your own mark decides first, then the logs (a commit, or passing tests where commits are not recorded), then a judge that passed your test.',
-    'Reliability: the share of steps that neither failed nor repeated a failing step',
+    'Success: the share of tasks that were done. Your own mark decides first, then the logs (a commit, or passing tests where commits are not recorded; a test run counts as passed only when the log holds a count of passed tests), then a judge that passed your test.',
+    'Reliability: the share of steps that neither failed nor made the same call again',
     'Focus: the share of steps not in a repeated failing step or redone work',
     'Efficiency: tokens and time per task against your usual',
     'Autonomy: steps for each time you stepped in',

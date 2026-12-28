@@ -7,6 +7,7 @@ Database: 1515 steps, 111 tasks, 20 sessions
 
 - Score: **90**
 - Grade: A
+- The score says how the work was done, not whether the result is right.
 - Mode: build
 - Judge: The sample judge
 - Steps judged: 550 (498 yes, 33 no, 19 unsure). Sample answers for a made-up project. No model was called.
@@ -15,7 +16,7 @@ Database: 1515 steps, 111 tasks, 20 sessions
 - Confidence: normal (20 or more finished tasks)
 - Tasks scored: 110 of 111 in this project. A task counts when it ended in a commit or passing tests, or took at least 3 steps
 - Usual score (the middle one of your sessions here): 87 (+3)
-- Curve: default-1
+- Curve: default-2
 
 ## Six axes
 
@@ -209,7 +210,7 @@ A hook blocked the call, so its friction record has the kind hook_block.
 | Session | Title | Branch | Events | Tasks | Corrections | Failed calls | Score |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- |
 | `demo-1` | Cart and checkout screens | feature/checkout | 62 | 5 | 1 | 2 | 81 (B) |
-| `demo-2` | Card payments | feature/checkout | 78 | 5 | 1 | 3 | 81 (B) |
+| `demo-2` | Card payments | feature/checkout | 78 | 5 | 1 | 3 | 82 (B) |
 | `demo-3` | Fix rounding in totals | fix/rounding | 45 | 4 | 0 | 2 | 91 (A) |
 | `demo-4` | Webhook retries and API | fix/webhooks | 49 | 4 | 1 | 2 | 74 (B) |
 | `demo-5` | Discount coupons and tax | feature/coupons | 52 | 4 | 0 | 2 | 93 (A) |

@@ -12,7 +12,7 @@ const TASK_COLUMNS = [
 ]
 const SESSION_COLUMNS = ['id', 'case_name', 'project', 'started', 'ended', 'branch', 'title', 'harness']
 /** raise it when a task's type, mode or outcome is decided differently: the next import then writes every stored task again */
-export const TASK_RULES = 4 // 2: sessions also record their harness; 3: a task ending on a passing test with no commit is 'passed', not 'none'; 4: a session logged in several folders keeps the tasks of all of them
+export const TASK_RULES = 5 // 2: sessions also record their harness; 3: a task ending on a passing test with no commit is 'passed', not 'none'; 4: a session logged in several folders keeps the tasks of all of them; 5: a test run without a count is not a pass
 const FINISHED_FROM = 'FROM task t WHERE t.finished = 1'
 
 /** the SQL of every TaskStore method */

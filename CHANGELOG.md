@@ -2,6 +2,33 @@
 
 All notable changes to Tracemill are documented here. Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## 1.0.1-beta.2
+
+**Your score can change with this version, in either direction.** Three things were counted wrongly. The curve is now `default-2`, so do not compare a score with one from `default-1`.
+
+- **A test run counts as passed only when the log holds a count of passed tests.** Before, `bun test | tail` counted as a pass whatever the tests did, because the shell line itself ended well. Such a run now leaves the task open: Success leaves it out instead of guessing. Where more tasks are left open this way than could be decided, Success is "not measured": failures would show and successes would not.
+- **A repeated step is now the same call with the same arguments.** Before, two different scripts run one after the other looked the same and lowered Reliability. The recorder now keeps a short hash of each call's arguments, never their text, with secrets of a known shape taken out first. Older logs have no hash, so no step counts as a repeat there and Reliability can look better than it was. The score now says in how many tasks. `npx tracemill@beta backfill <project folder>` reads the transcripts again and adds the hash; your recorded logs stay as they are. (`backfill --recent` skips sessions that are already there.) Clicks and other calls to MCP servers are never counted as repeats.
+- **A resumed session counts once.** Claude Code copies the old session into the new one, and both were counted. The score of a project or a week now keeps the copy that went on longer. The score of a single session is not affected.
+- Token efficiency uses the hash too, where the log has it.
+- The database moves to version 12 by itself. Logs are not changed.
+- **No letter when nothing shows that the work was right.** The score keeps its number, but has no grade when Success could not be measured, or when most tasks counted as done ended in a commit that no test, mark or check confirmed. The Score page says why. No number changes because of this.
+- **The score is now described as how the work was done.** The guide, Overview, Score and the text report say that it does not show whether the result is right. On 507 benchmark runs with hidden tests it put the better of two runs of the same task first 52% of the time (range 46% to 59%), no better than a coin toss.
+- **`outcomes <project> --repo <folder>`** shows what became of the commits in your log: taken back, still in the branch, how many lines are still there, and what CI said if you give it a file. It only reads, and the score does not use it.
+- **`checks <project>`** lists tasks that changed files after their last test run. It is a fact, not a verdict: in our own runs it did not go with wrong results.
+- **`list`: a list of items that only checks can mark as done.** You approve the items and their check commands; agents take and submit them, from the terminal or over MCP. The list is complete only when every check passed on one version of the project. It is not a lock against an agent that sets out to cheat. See [The locked list](docs/guide.md#the-locked-list).
+- `ingest` now also fills in sessions and tasks. Before, `query score` and others found nothing after an import by hand. A database that has the gap is repaired at the next import.
+- **`tokens` shows all tokens**, also what was read again from the cache, for the project and each agent type. With `--weights` from your price list it shows where the cost is.
+- `gaps` shows how often each kind of step fails, with a range. `--order` changes the order, and `--check order` tries the orders on your own log.
+- `ingest` finishes an import that goes on in the background. Before, that second part stopped at once and the import stayed at "running".
+- Two writes to the same file at the same moment no longer make one of them fail.
+- A page made with `report` or `view` holds no hash of a call's arguments, only a running number, so it can be sent on.
+- Taking secrets out of a text no longer takes very long on some unusual long texts.
+- `guards` never writes over a rules file that it cannot fully read.
+- A test run in the background, or turned round with `!`, no longer counts as a passed test for the commit guard.
+- A command that ran and was told "permission denied" by the system is a failed step, no longer a refused one. This holds for new logs and new imports.
+- A project name made of dots no longer reads outside the logs folder.
+- Three more kinds of guard: a command that was not found earlier in the session, an edit that did not match its text and was not followed by a look at the file, and a command that is refused more often than it is let through. Each is offered only when it was right more often than wrong on your past sessions.
+
 ## 1.0.1-beta.1
 
 - **`film` turns your logs into an animated story.** `film <project>` shows where work went off and came back, how long that took and what it cost in tokens. `--about mistakes` and `--about tokens` tell other stories. `--init` writes the story to a file you can edit, and `--story` plays any story file, so it can be about something other than logs. The page has a Save video button; `--video` saves it from the terminal and needs Chrome and ffmpeg. See [docs/film.md](docs/film.md).

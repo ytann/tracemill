@@ -157,7 +157,7 @@ test('one axis left: composite equals its score, weight 100', () => {
 
 test('curve version copied and judge id from an AI-judged axis', () => {
   const r = engine.score(input({ axes: axes({ quality: { trust: 'ai-judged', judgeId: 'claude-haiku' } }) }))
-  expect(r.curveVersion).toBe('default-1')
+  expect(r.curveVersion).toBe('default-2')
   expect(r.judgeId).toBe('claude-haiku')
   expect(r.axes.find((a) => a.axis === 'quality')!.trust).toBe('ai-judged')
   expect(engine.score(input()).judgeId).toBe('')

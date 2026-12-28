@@ -1,3 +1,4 @@
+import { UNSEEN_REPEATS } from '../../../score/repeated-steps'
 import type { ProcessEvent } from '../../../../hooks/process/event'
 import type { AxisId } from '../../../score/axis-id'
 import type { ScoreResult } from '../../../score/score-result'
@@ -71,7 +72,7 @@ export class ScorePartPanel {
   }
 
   private static pulls(ctx: PageContext, score: ScoreResult, part: WaterfallPart, events: ProcessEvent[], behind: ScoreBehind | null): string[] {
-    const lines = score.notes.filter((n) => n.toLowerCase().includes(part.label.toLowerCase()))
+    const lines = score.notes.filter((n) => n.toLowerCase().includes(part.label.toLowerCase()) && !(ctx.data.demo && n.startsWith(UNSEEN_REPEATS)))
     const count = (id: string): number => ctx.data.failureModes.find((m) => m.id === id)?.count ?? 0
     let found: string | null = null
     if (part.axis === 'autonomy') {

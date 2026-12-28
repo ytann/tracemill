@@ -149,8 +149,11 @@ export class HeaderMenus {
   private drawExport(panel: HTMLElement): void {
     panel.appendChild(Dom.el('p', { class: 'tm-pop-title' }, 'Export'))
     const copy = (label: string, copied: string, text: () => string): HTMLElement => CopyButton.render(text, label, { button: 'tm-pop-link', copied })
-    const copyLlm = copy('Copy as text for an AI chat', 'Copied for an LLM', () =>
-      `${this.data.caseName} · ${this.data.periodLabel}\nScore: ${this.data.score?.composite ?? '—'} (${this.data.score?.grade ?? '—'})\nEvents: ${this.events.length}`)
+    const copyLlm = copy('Copy as text for an AI chat', 'Copied for an LLM', () => {
+      const s = this.data.score
+      const scoreText = s && s.composite !== null ? `${s.composite} (${s.grade ?? 'no grade'})` : '—'
+      return `${this.data.caseName} · ${this.data.periodLabel}\nScore: ${scoreText}\nEvents: ${this.events.length}`
+    })
     const dlMd = Dom.el('button', { type: 'button', class: 'tm-pop-link' }, 'Download .md')
     dlMd.addEventListener('click', () => HeaderMenus.download(`${this.data.caseName || 'tracemill'}.md`, 'text/markdown', `# ${this.data.caseName}\n\nEvents: ${this.events.length}\n`))
     const dlCsv = Dom.el('button', { type: 'button', class: 'tm-pop-link' }, 'Download CSV')

@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 
 import { EventLine, type ProcessEvent } from '../../hooks/process/event'
 import { MemoryFileStore } from '../../hooks/process/fixtures/memory-file-store'
@@ -7,6 +7,9 @@ import { StoryFixture } from '../film/story/story-fixture'
 import type { TokenEfficiency } from '../tokens/token-efficiency'
 import type { CliEnv } from './cli-env'
 import { FilmCommand, type FilmDeps } from './film-command'
+
+// builds the whole demo report: about 2 s here, over 5 s on a busy CI machine. The speed tests are elsewhere
+setDefaultTimeout(30_000)
 
 const PAGE = '/p/viewer/shop-film.html'
 const detour = (): ProcessEvent[] => new StoryFixture().ask('build').work(9).ask('no, wrong colour', 'correction').events

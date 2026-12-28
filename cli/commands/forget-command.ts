@@ -110,7 +110,7 @@ export class ForgetCommand {
       taskMarks: await ForgetCommand.taskMarks(env.pipelineDir, caseName, folderName),
       tokenGoals: [TokenGoalStore.pathFor(env.pipelineDir, caseName)].find((p) => existsSync(p)) ?? null,
       backups,
-      settings: [join(env.pipelineDir, 'guards', `${folderName}.json`), join(env.pipelineDir, 'proofs', `${folderName}.jsonl`)].filter((p) => existsSync(p)),
+      settings: [join(env.pipelineDir, 'guards', `${folderName}.json`), join(env.pipelineDir, 'proofs', `${folderName}.jsonl`), join(env.pipelineDir, 'lists', `${folderName}.jsonl`)].filter((p) => existsSync(p)),
     }
 
     if (!yes) {
@@ -191,7 +191,7 @@ export class ForgetCommand {
       env.out(`backups that still hold this project: ${plan.backups.join(', ')}`)
       env.out('backups are not changed; delete them by hand if you want them gone')
     }
-    if (plan.settings.length > 0) env.out(`kept: ${plan.settings.join(', ')} (your guards and their test results; delete them by hand if you want them gone)`)
+    if (plan.settings.length > 0) env.out(`kept: ${plan.settings.join(', ')} (your guards, their test results and your locked list; delete them by hand if you want them gone)`)
     env.out('Your coding agent keeps its own transcripts of this project. A later backfill (Claude Code) or import-agy (agy) reads them again.')
     env.out('browser local storage (saved groups, theme choice) stays in the browser')
   }

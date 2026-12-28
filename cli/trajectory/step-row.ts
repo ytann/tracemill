@@ -25,6 +25,7 @@ export interface StepRow {
   commit_sha: string
   src_file: string      // path of the log file the event was read from
   src_offset: number    // byte offset of the line start in that file (0 for gz segments)
+  call_hash?: string    // CallHash of the call; absent when the log has none
   files: string[]       // file_paths, at most 10
   signals?: StepSignals // absent means every default; content is [] in bulk reads (use stepContent)
 }

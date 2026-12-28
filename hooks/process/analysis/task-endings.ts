@@ -1,5 +1,6 @@
 import type { ActivityMapper } from '../activity-map'
 import type { ProcessEvent } from '../event'
+import { TestResult } from './test-result'
 import { TaskTags } from './task-tags'
 
 export type Ending = 'corrected' | 'failing' | 'committed' | 'passed' | 'none'
@@ -35,16 +36,20 @@ export class TaskEndings {
   private static ending(events: ProcessEvent[], mapper: ActivityMapper): Ending {
     if (events.some((e) => e.prompt_tag === 'correction')) return 'corrected'
     let testsFail = false
-    let testsRan = false
+    let testsPass = false
     let lastCall: ProcessEvent | undefined
     for (const e of events) {
       if (e.event_type !== 'tool_call') continue
       lastCall = e
-      if (mapper.map(e).group === 'Run tests' && e.outcome.status !== 'unknown') { testsFail = e.outcome.status === 'fail'; testsRan = true }
+      if (mapper.map(e).group !== 'Run tests') continue
+      // the last run decides; one that the log cannot settle leaves the task open
+      const result = TestResult.of(e, true)
+      testsFail = result === 'fail'
+      testsPass = result === 'pass'
     }
     if (testsFail || lastCall?.outcome.status === 'fail') return 'failing'
     if (events.some((e) => e.event_type === 'commit')) return 'committed'
     // the last test run passed: the task ended on a check, so it is not "no signal"
-    return testsRan ? 'passed' : 'none'
+    return testsPass ? 'passed' : 'none'
   }
 }

@@ -5,6 +5,7 @@ import type { SettledTasks } from './settled-tasks'
 import type { TaskFacts } from './task-facts'
 import { TaskSettler, type Settlement } from './task-settler'
 import type { Trust } from './trust'
+import { WorkConfirmation } from './work-confirmation'
 
 /**
  * 1 when the task was done, 0 when it was not, left out when nobody could decide.
@@ -34,12 +35,25 @@ export class SuccessMeasure extends BaseMeasure {
   }
 
   measure(tasks: TaskFacts[], ctx: MeasureContext): AxisMeasureResult {
-    const result = super.measure(tasks, ctx)
-    return this.settler.asksOthers ? { ...result, settled: this.settledTasks(tasks) } : result
+    const all = super.measure(tasks, ctx)
+    const result = all.n > 0 && this.oneSided(tasks) ? { ...all, raw: null, n: 0, evidenceRefs: [], enough: false } : all
+    const measured = result.enough && result.raw !== null ? { ...result, confirmation: WorkConfirmation.of(tasks, (t) => this.settle(t)) } : result
+    return this.settler.asksOthers ? { ...measured, settled: this.settledTasks(tasks) } : measured
+  }
+
+  /**
+   * More tasks ended on a test run without a count than could be decided. Failures show without a count and successes do not,
+   * so the share of what is left would say "all failed" about a log that cannot show a success.
+   */
+  private oneSided(tasks: TaskFacts[]): boolean {
+    const finished = tasks.filter((t) => t.finished)
+    const unclear = finished.filter((t) => t.testsUnclear === true && this.taskValue(t) === null).length
+    return unclear > finished.filter((t) => this.taskValue(t) !== null).length
   }
 
   protected missingReasonFor(tasks: TaskFacts[]): string | undefined {
     if (this.settler.marksError !== null) return `Your own marks on tasks could not be read, so success is left out instead of being counted without them: ${this.settler.marksError}`
+    if (this.oneSided(tasks)) return 'Most tasks ended on a test run whose log holds no count of passed tests, so success cannot be measured. Failures alone would show, and the share would be too low.'
     const finished = tasks.filter((t) => t.finished)
     if (finished.length === 0 || !finished.every((t) => t.resultsRecorded === false && this.taskValue(t) === null)) return undefined
     return 'No commits or test results were recorded for this project, so success cannot be measured.'

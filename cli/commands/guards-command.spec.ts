@@ -189,3 +189,14 @@ test('guards: json output stays clean, and enough commits or no tests gives no s
   await GuardsCommand.run(['none', '--root', ROOT], env())
   expect(err).toEqual([])
 })
+
+for (const [what, text] of [['a file with a stray comma', '{ "v": 1, "guards": [ { "mode": "on", "rule": { "id": "my-own-rule" } }, ] }'], ['a rule that this version cannot read', JSON.stringify({ v: 1, guards: [{ mode: 'on', rule: { v: 9, id: 'my-own-rule' } }] })]] as const) {
+  test(`guards: ${what} is never written over`, async () => {
+    await seed(readFixture())
+    const path = GuardFile.path('/pipeline', 'demo')
+    await files.write(path, text)
+    for (const flag of ['--watch', '--on', '--off']) expect(await GuardsCommand.run(['demo', flag, 'read-before-edit', '--root', ROOT], env())).toBe(1)
+    expect(await files.read(path)).toBe(text)
+    expect(err.join('\n')).toContain(path)
+  })
+}

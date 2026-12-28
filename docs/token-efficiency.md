@@ -4,6 +4,7 @@ Of everything the model wrote for a goal, how much was on the way to a result th
 
 ```
 tokens <project>                                     the project and each goal in it
+tokens <project> --weights input=1,output=5,cache-read=0.1,cache-write=1.25   also show weighted shares
 tokens <project> --goal <key or name>                one goal, such as g3, with the steps that helped least
 tokens <project> --aside <task>                      leave a task out as off topic
 tokens <project> --keep <task>                       put a task back
@@ -15,7 +16,7 @@ tokens <project> --unname "<goal>"                   take that name back
 
 When `--goal` fits more than one goal, the command lists them with key, date and size, and ends with code 2.
 
-Only output tokens count: what the model wrote. What it read again is not in the figure. No model is asked and nothing leaves your machine. The score does not use this figure.
+Only output tokens count: what the model wrote. What it read again is not in the figure; see [All tokens](#all-tokens) below. No model is asked and nothing leaves your machine. The score does not use this figure.
 
 The low end is the output the log ties to a result that stood; the high end adds output that nothing ties to one and nothing shows to be in vain. No tokens in the log means "not measured", never 0%.
 
@@ -77,13 +78,30 @@ A session that goes on under a new id starts with a copy of the old one. Those t
 
 Shares are rounded each on its own, so a list can add up to 99% or 101%.
 
+## All tokens
+
+The efficiency figure counts only what the model wrote. After it, `tokens <project>` also shows all four token counts:
+
+- **Read again from cache**: tokens read back from the prompt cache.
+- **Written to cache**: tokens saved to the prompt cache.
+- **New input**: input tokens not read from the cache.
+- **Written by the model**: output tokens.
+
+Each kind shows its count and its share of the total count. Copied steps from a resumed session are counted once, using the same rule as the efficiency figure.
+
+When two or more agent types have tokens, the command shows one line for each agent type, with `main` first and the rest sorted by total count.
+
+Different token kinds cost different amounts. Tracemill ships no prices. Pass `--weights input=..,output=..,cache-read=..,cache-write=..` from your own price list to see each kind's weighted share. All four parts must be present once, zero or more, and not all zero; a bad value ends with code 2.
+
+If the log holds no token counts, this section says "not measured" (`null` in JSON). Older logs with output only say "The log holds no cache counts" and do not show cache shares as 0%. With `--json`, the output includes a `bill` object holding `total`, `rows`, and `weighted`.
+
 ## What it cannot see
 
 - Commits and test counts that were not recorded. Logs recorded live by older versions hold few of them, and then the range is wide. `backfill <project folder> --out <new folder>` reads the transcripts again; `tokens <project> --root <new folder>` measures them.
 - An answer that was used without a file or a change right after it, such as a test report that you acted on a task later. It stays "no trace to a result".
 - Whether a shell command changed the files it names. `cat` and `sed` count as reading unless the call wrote 400 tokens or more; other commands that name files and do more than look count as changing them.
 - What a shell command wrote. Work done through the shell can have "no trace to a result", and a file written again through the shell is not noticed. A shell command that ends with an error counts as failed, even when part of it worked.
-- Your prompts past their first 200 characters, and the arguments of calls. Two reads of different parts of one file can look like a repeat.
+- Your prompts past their first 200 characters, and the arguments of calls. Logs since 1.0.1-beta.2 hold a short hash of the arguments, so a repeated call is exact there; in older logs two reads of different parts of one file can look like a repeat.
 - Work on another project in the same session, when it touched files. Leave it out with `--aside`.
 - Whether the work was needed in that length. A long way to a good result counts as reached.
 - Results you accepted without saying so, and commits made outside the session.

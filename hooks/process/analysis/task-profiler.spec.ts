@@ -15,7 +15,7 @@ function ev(over: Partial<ProcessEvent> = {}): ProcessEvent {
   }
 }
 const ask = (intent: string, over: Partial<ProcessEvent> = {}) => ev({ event_type: 'user_prompt', raw_tool: '', intent, prompt_tag: 'new_request', ...over })
-const pytest = (status: 'ok' | 'fail', over: Partial<ProcessEvent> = {}) => ev({ raw_tool: 'Bash', command_head: 'pytest', outcome: { status }, ...over })
+const pytest = (status: 'ok' | 'fail', over: Partial<ProcessEvent> = {}) => ev({ raw_tool: 'Bash', command_head: 'pytest', outcome: status === 'ok' ? { status, tests_passed: 1, tests_failed: 0 } : { status }, ...over })
 const commit = (over: Partial<ProcessEvent> = {}) => ev({ event_type: 'commit', raw_tool: '', commit_sha: 'a', ...over })
 const move = (stage: string, task_id: string) => ev({ event_type: 'stage_move', raw_tool: '', stage, task_id })
 const out = (model: string, output: number) => ev({ event_type: 'model_turn', raw_tool: '', actor: { kind: 'main', model }, tokens: { input: 0, output, cache_read: 0, cache_write: 0 } })

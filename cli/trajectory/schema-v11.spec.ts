@@ -27,12 +27,12 @@ test('version 11 adds the task answers and keeps every judge and answer there wa
   m.db.run(JUDGE)
   m.db.run("INSERT INTO judgment VALUES ('s1', 'j', 3, 'yes', 'r', 5, 1)")
   backTo10()
-  expect(new ForwardMigrator().migrate(m.db)).toBe(11)
+  expect(new ForwardMigrator().migrate(m.db)).toBe(12)
   expect(m.db.query("SELECT * FROM judge WHERE id = 'j'").get()).toMatchObject({ rubric_version: 3, tested_right: 29, tested_of: 30, task_tested_right: null, task_tested_of: null, task_rubric_version: null })
   expect(m.db.query('SELECT COUNT(*) AS n FROM judgment').get()).toEqual({ n: 1 })
   put('s', 'T-1')
   // a second run changes nothing
-  expect(new ForwardMigrator().migrate(m.db)).toBe(11)
+  expect(new ForwardMigrator().migrate(m.db)).toBe(12)
   expect(left()).toEqual(['s/T-1'])
 })
 

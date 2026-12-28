@@ -4,6 +4,7 @@ import type { Scope } from './scope'
 import type { SettledTasks } from './settled-tasks'
 import type { TaskMode } from './task-mode'
 import type { Trust } from './trust'
+import type { Confirmation } from './work-confirmation'
 
 export interface AxisScore {
   axis: AxisId
@@ -24,6 +25,8 @@ export interface AxisScore {
   againstUsual?: true
   /** on success: who decided its tasks; absent when nothing but the logs was asked */
   settled?: SettledTasks
+  /** on success: how many settled tasks were confirmed versus commit-only; set only when measured */
+  confirmation?: Confirmation
 }
 
 export interface ScoreResult {
@@ -32,6 +35,8 @@ export interface ScoreResult {
   /** null when no axis could be scored */
   composite: number | null
   grade: Grade | null
+  /** set when the composite exists but no grade letter is given */
+  gradeHeld?: 'unconfirmed' | 'success-not-measured'
   /** always the six, in AXIS_IDS order */
   axes: AxisScore[]
   weakest: AxisId | null

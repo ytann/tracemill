@@ -1,10 +1,13 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 
 import { MemoryFileStore } from '../../hooks/process/fixtures/memory-file-store'
 import { FactsFile } from '../report/facts/facts-file'
 import { FactFixture } from '../report/fixtures/fact-fixture'
 import type { CliEnv } from './cli-env'
 import { FactsCommand } from './facts-command'
+
+// builds the whole demo report: about 2 s here, over 5 s on a busy CI machine. The speed tests are elsewhere
+setDefaultTimeout(30_000)
 
 function env(files: MemoryFileStore): { env: CliEnv; out: string[]; err: string[] } {
   const out: string[] = []

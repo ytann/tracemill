@@ -38,9 +38,11 @@ One event per step, appended to `~/.claude/pipeline/events/<project>/<session>.j
 
 - tool name and the first two words of a shell command (`pytest`, `git commit`); the second only when it is a plain subcommand
 - file paths, at most 10 per event
+- a short hash of the step's arguments, so that a repeated call can be told from a different one. The arguments are not kept. Secrets of a known shape are taken out before the hash is made; someone who can read the log could still test a guess of the whole call against it. The pages that `report` and `view` make hold a running number in its place
 - outcome, token counts, cache hits, response delay, duration and timestamp
 - for a failed step, one word for the reason from a fixed list (for example `file_not_read`), never the error text
 - agent type, model, task name and the git branch
+- for a locked list you made with `list`, its items, their check commands, your notes and how each check ended, in `~/.claude/pipeline/lists/`
 - for a guard you switched on, which rule fired, on which tool and whether the step then worked, in `~/.claude/pipeline/guards/`
 - stage moves, commits, decisions, interruptions and context losses
 - permission prompts and answers, hook decisions and MCP call names
@@ -141,7 +143,7 @@ Run `npx tracemill@beta forget <case>` to preview what will be deleted (event fo
 
 - Backups in `~/.claude/pipeline/backups/` are separate copies and stay until you delete them by hand.
 - Marked steps in `judge-samples.json` and marked tasks in `task-marks.json` are kept for testing judges across projects.
-- Guards you switched on (`guards/<case>.json`) and their test results (`proofs/<case>.jsonl`) stay. The preview names them.
+- Guards you switched on (`guards/<case>.json`), their test results (`proofs/<case>.jsonl`) and a locked list (`lists/<project>.jsonl`) stay. The preview names them.
 - Claude Code keeps its own transcripts. A later `backfill` in that folder reads them again.
 - Browser local storage (saved groups, theme choice) stays in your browser.
 - `npx tracemill uninstall` leaves logs in place.

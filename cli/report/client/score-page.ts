@@ -1,6 +1,7 @@
 import { Dom } from '../../viewer/client/dom'
 import { TaskTags } from '../../../hooks/process/analysis/task-tags'
 import type { ProcessEvent } from '../../../hooks/process/event'
+import { UNSEEN_REPEATS } from '../../score/repeated-steps'
 import { MODE_LABELS, type TaskMode } from '../../score/task-mode'
 import type { ScoreResult } from '../../score/score-result'
 import { WeekKey } from '../../score/week-key'
@@ -123,6 +124,13 @@ export class ScorePage {
       const key = ScorePage.pickedWeek(ctx, view) ?? ''
       say(SCORE_PAGE_WORDS.shownWeek(ScoreWeeks.date(WeekKey.start(key) ?? 0)))
     }
+    if (score.composite !== null && score.grade === null) {
+      const why = score.notes.find((n) => n.startsWith('No grade:'))
+      say(why ? `This score has no grade: ${why.slice('No grade: '.length)}` : 'This score has no grade.')
+    }
+    // the sample project has no transcripts to read again
+    const unseen = ctx.data.demo ? undefined : score.notes.find((n) => n.startsWith(UNSEEN_REPEATS))
+    if (unseen !== undefined) say(unseen)
     if (score.earlyEstimate) {
       lines.push(Dom.el('p', {}, HoverNote.trigger(
         SCORE_WORDS.earlyEstimateTitle,

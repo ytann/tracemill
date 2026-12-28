@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test'
+import { afterAll, beforeAll, describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { spawnSync, type SpawnSyncReturns } from 'node:child_process'
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -14,6 +14,9 @@ import { ReportCommand } from './commands/report-command'
 import { NodeFileStore } from './node-file-store'
 import type { Ingestor } from './trajectory/ingestor'
 import { SqliteTrajectoryStore } from './trajectory/sqlite-trajectory-store'
+
+// builds the whole demo report: about 2 s here, over 5 s on a busy CI machine. The speed tests are elsewhere
+setDefaultTimeout(30_000)
 
 const REPO_ROOT = resolve(import.meta.dir, '..')
 const RUN_INSTALL = process.env.TRACEMILL_INSTALL === '1'

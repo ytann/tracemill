@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -8,6 +8,9 @@ import { DemoData } from '../demo/demo-data'
 import { OldTabScan } from '../evidence/old-tab-scan'
 import { NodeFileStore } from '../node-file-store'
 import { ReportBuilder } from './report-builder'
+
+// builds the whole demo report: about 2 s here, over 5 s on a busy CI machine. The speed tests are elsewhere
+setDefaultTimeout(30_000)
 
 describe('Report export', () => {
   test('demo HTML is self-contained, offline, passes OldTabScan, and has rich non-early-estimate data', async () => {

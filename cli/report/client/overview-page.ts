@@ -91,7 +91,7 @@ export class OverviewPage {
         label: W.score(usual, Boolean(score?.earlyEstimate), score?.smallSample && !score.earlyEstimate ? score.counts.inScope : null, heldBy, WholeProject.narrowed(ctx)),
         hint: usual === null ? W.scoreHint : `${W.scoreHint} Usual: ${W.usualHint.charAt(0).toLowerCase()}${W.usualHint.slice(1)}`,
         size: 'key',
-        ...(score?.grade ? { grade: score.grade } : {}),
+        ...(composite !== null ? { grade: score!.grade ?? 'no grade' } : {}),
       },
       {
         value: lost.ms === null ? '' : Format.duration(lost.ms),

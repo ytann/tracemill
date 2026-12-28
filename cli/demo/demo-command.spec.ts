@@ -1,9 +1,12 @@
-import { describe, expect, spyOn, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, spyOn, test } from 'bun:test'
 
 import { ReportBuilder } from '../report/report-builder'
 import { DemoCommand } from './demo-command'
 import { DemoJudge } from './demo-judge'
 import type { CliEnv } from '../commands/cli-env'
+
+// builds the whole demo report: about 2 s here, over 5 s on a busy CI machine. The speed tests are elsewhere
+setDefaultTimeout(30_000)
 
 function env(files: Record<string, string>, out: string[]): CliEnv {
   return {
@@ -85,7 +88,7 @@ describe('demo command', () => {
     // 89.7 before marks and the judge counted: one task marked otherwise than the logs, one the logs left open
     expect(data.score.composite).toBe(89.6)
     const axis = Object.fromEntries(data.score.axes.map((a: { axis: string; score: number }) => [a.axis, a.score]))
-    expect(axis).toEqual({ success: 96.2, reliability: 75.8, focus: 62.1, efficiency: 73, autonomy: 100, quality: 100 })
+    expect(axis).toEqual({ success: 96.2, reliability: 76, focus: 62.1, efficiency: 73, autonomy: 100, quality: 100 })
     expect(files['/x/d.facts.json']).toContain('settled.judge')
     expect(files['/x/d.md']).toContain('Demo data')
   })

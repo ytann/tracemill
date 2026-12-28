@@ -6,8 +6,10 @@ import { OldTabScan } from '../../evidence/old-tab-scan'
 import { JudgeFixture } from '../fixtures/judge-fixture'
 import { makeReportFixture } from '../fixtures/report-fixture'
 import type { ReportData } from '../report-data'
+import { METHOD_STEPS } from './words/score-words'
 import { SCORE_V093_WORDS } from './words/score-v093-words'
 import { DefaultPages } from './default-pages'
+import { OverviewPage } from './overview-page'
 import { ReportShell } from './report-shell'
 import { ScorePage } from './score-page'
 import { ScoreBenchmarksPage } from './score-benchmarks-page'
@@ -32,6 +34,7 @@ const serialize = (n: FakeNode): string => {
 
 function makeRegistry(): DefaultPages {
   return DefaultPages.create()
+    .register('overview', 'main', OverviewPage.render)
     .register('score', 'score', ScorePage.render)
     .register('score', 'benchmarks', ScoreBenchmarksPage.render)
     .register('score', 'method', ScoreMethodPage.render)
@@ -589,4 +592,24 @@ describe('ScorePage: a part\'s panel and its row on the page say the same', () =
     expect(says(panel)).toContain(says(title))
     expect(panel).not.toContain('No single pattern')
   })
+})
+
+test('overview and score page of a result with null grade contain no grade and never null or undefined', () => {
+  const base = makeReportFixture()
+  const note = 'No grade: 3 of 3 tasks that could be judged ended in a commit that no test, mark or check confirmed. A commit shows the work was saved, not that it was right.'
+  const data = makeReportFixture({
+    score: { ...base.score!, composite: 82.4, grade: null, gradeHeld: 'unconfirmed', notes: [note] },
+  })
+  const overviewText = page(renderAt('#overview', data)).textContent
+  expect(overviewText).toContain('82')
+  expect(overviewText).toContain('no grade')
+  expect(overviewText).toContain('not whether the result is right')
+  expect(METHOD_STEPS.at(-1)!.body).toContain('not whether the result is right')
+  expect(overviewText).not.toContain('null')
+  expect(overviewText).not.toContain('undefined')
+  const scoreText = page(renderAt('#score', data)).textContent
+  expect(scoreText).toContain('82')
+  expect(scoreText).toContain('no grade')
+  expect(scoreText).not.toContain('null')
+  expect(scoreText).not.toContain('undefined')
 })

@@ -1,5 +1,6 @@
 import { Database } from 'bun:sqlite'
 
+import { TestResult } from '../../hooks/process/analysis/test-result'
 import { TestStep } from '../trajectory/test-step'
 import { JudgeText } from './judge-text'
 import type { TaskJudgeInput, TaskJudgeStep, TaskKey } from './task-judge-input'
@@ -59,11 +60,11 @@ export class ProjectTaskJobs {
   /** the last test run with a result, over the whole task */
   private static tests(db: Database, key: string[]): TaskJudgeInput['tests'] {
     const r = db.query(
-      `SELECT outcome, tests_failed FROM step WHERE session_id = ? AND task_id = ?
-       AND (tests_passed + tests_failed > 0 OR (${TestStep.SQL} AND outcome <> 'unknown')) ORDER BY ts DESC, id DESC LIMIT 1`,
-    ).get(...key) as { outcome: string; tests_failed: number } | null
-    if (r === null) return 'none'
-    return r.tests_failed > 0 || r.outcome === 'fail' ? 'failed' : 'passed'
+      `SELECT outcome, tests_passed, tests_failed FROM step WHERE session_id = ? AND task_id = ?
+       AND (tests_passed + tests_failed > 0 OR ${TestStep.SQL}) ORDER BY ts DESC, id DESC LIMIT 1`,
+    ).get(...key) as { outcome: string; tests_passed: number; tests_failed: number } | null
+    const result = r === null ? null : TestResult.from(r.tests_passed, r.tests_failed, r.outcome, true)
+    return result === null ? 'none' : result === 'fail' ? 'failed' : 'passed'
   }
 
   private read<T>(work: (db: Database) => T): T {

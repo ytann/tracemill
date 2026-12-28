@@ -27,7 +27,7 @@ export class GuardReplay {
     let unknown = 0
     for (const t of traces) {
       const histories = new Map<string, GuardHistory>()
-      for (const { event, agent, call } of GuardCalls.of(t.events)) {
+      for (const { event, agent, call, refused } of GuardCalls.of(t.events)) {
         calls += 1
         if (GuardEngine.applies(rule, call)) applied += 1
         const history = histories.get(agent) ?? new GuardHistory()
@@ -35,15 +35,18 @@ export class GuardReplay {
         if (engine.decide(call, history) !== null) {
           fired += 1
           tasks.add(`${event.session_id}/${event.task_id}`)
-          if (call.ok === false) {
+          const failed = rule.condition.kind === 'always' ? refused : !refused && call.ok === false
+          const worked = rule.condition.kind === 'always' ? !refused && call.ok !== null : call.ok === true
+          if (failed) {
             caught += 1
             if (caughtExamples.length < EXAMPLES) caughtExamples.push(event.id)
-          } else if (call.ok === true) {
+          } else if (worked) {
             falseAlarms += 1
             if (falseExamples.length < EXAMPLES) falseExamples.push(event.id)
           } else unknown += 1
         }
-        history.add(call)
+        // a refused call did not run, and a live session does not remember it either
+        if (!refused) history.add(call)
       }
     }
     const sum = caught + falseAlarms

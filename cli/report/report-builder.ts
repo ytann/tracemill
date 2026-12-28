@@ -48,6 +48,7 @@ import { WeekKey } from '../score/week-key'
 import { ImportBackup } from '../trajectory/import-backup'
 import type { StepRow } from '../trajectory/step-row'
 import { EventCodec, type Packed } from '../viewer/client/event-codec'
+import { CallLabels } from './call-labels'
 import { Format } from '../viewer/client/format'
 import { STYLE } from '../viewer/client/style'
 import { Theme } from '../viewer/client/theme'
@@ -128,10 +129,12 @@ export class ReportBuilder {
   /** the report page, the facts it shows and the data both came from; the same input gives byte-identical output */
   async render(input: ReportBuildInput): Promise<{ html: string; facts: FactSet; data: ReportData }> {
     const data = await ReportBuilder.collect(input)
+    // one set of labels for both, so that a call can still be compared across the two projects
+    const labels = new CallLabels()
     const packed: Omit<ReportData, 'events' | 'other'> & { events: Packed; other?: { caseName: string; events: Packed } } = {
       ...data,
-      events: EventCodec.encode(data.events),
-      other: data.other ? { caseName: data.other.caseName, events: EventCodec.encode(data.other.events) } : undefined,
+      events: EventCodec.encode(labels.of(data.events)),
+      other: data.other ? { caseName: data.other.caseName, events: EventCodec.encode(labels.of(data.other.events)) } : undefined,
     }
     const json = JSON.stringify(packed).replace(/</g, '\\u003c')
     const client = await ReportBuilder.bundle()
