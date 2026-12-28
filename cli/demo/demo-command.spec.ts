@@ -1,9 +1,12 @@
-import { describe, expect, spyOn, test } from 'bun:test'
+import { describe, expect, setDefaultTimeout, spyOn, test } from 'bun:test'
 
 import { ReportBuilder } from '../report/report-builder'
 import { DemoCommand } from './demo-command'
 import { DemoJudge } from './demo-judge'
 import type { CliEnv } from '../commands/cli-env'
+
+// builds the whole demo report: about 2 s here, over 5 s on a busy CI machine. The speed tests are elsewhere
+setDefaultTimeout(30_000)
 
 function env(files: Record<string, string>, out: string[]): CliEnv {
   return {

@@ -1,5 +1,5 @@
 import { Database } from 'bun:sqlite'
-import { afterEach, describe, expect, test } from 'bun:test'
+import { afterEach, describe, expect, setDefaultTimeout, test } from 'bun:test'
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -19,6 +19,9 @@ import { ReportBuilder } from '../report/report-builder'
 import type { ReportBuildInput } from '../report/report-data'
 import { ForwardMigrator } from '../trajectory/forward-migrator'
 import { EventCodec } from '../viewer/client/event-codec'
+
+// builds the whole demo report: about 2 s here, over 5 s on a busy CI machine. The speed tests are elsewhere
+setDefaultTimeout(30_000)
 
 const HOSTILE = '</script><script>alert(1)</script><img src=x onerror=alert(2)><svg onload=alert(3)>'
 
